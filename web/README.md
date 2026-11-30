@@ -27,7 +27,7 @@ Before running it, copy [`deploy.local.env.example`](deploy.local.env.example) t
 
 Layout the script lays down on the remote box:
 
-- `/home/$REMOTE_USER/muw-server/` — bundled `server.mjs` + `data/` + `package.json` + `.env`, run with `pm2 start server.mjs --name muw-server`.
+- `/home/$REMOTE_USER/muw-server/` — bundled `server.mjs` + `data/` + `package.json` + `.env`, run by the systemd --user unit `muw-server` (`~/.config/systemd/user/muw-server.service`, was pm2 until 2026-12-01).
 - `/home/$REMOTE_USER/muw-client/` — built Vite `dist/`, served by nginx.
 - nginx site (`/etc/nginx/sites-enabled/muw`) — generated config printed at the end of the deploy; install it with sudo. SPA fallback to `index.html`, `/socket.io/` and `/api/` proxied to the backend port.
 

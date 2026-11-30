@@ -84,20 +84,15 @@ echo "[4/6] rsync to $REMOTE_HOST"
 eval $RSYNC "$STAGING/muw-server/" "${REMOTE_USER}@${REMOTE_HOST}:/home/${REMOTE_USER}/muw-server/"
 eval $RSYNC "$STAGING/muw-client/" "${REMOTE_USER}@${REMOTE_HOST}:/home/${REMOTE_USER}/muw-client/"
 
-echo "[5/6] install deps + (re)start pm2 service"
+echo "[5/6] install deps + restart the muw-server unit (systemd --user, since 2026-12-01)"
 $SSH "bash -s" <<SHELL
 set -e
 cd /home/${REMOTE_USER}/muw-server
 source ~/.nvm/nvm.sh 2>/dev/null || true
 npm install --omit=dev --silent 2>&1 | tail -5
-if pm2 describe muw-server >/dev/null 2>&1; then
-  pm2 reload muw-server --update-env
-else
-  pm2 start server.mjs --name muw-server --time --cwd /home/${REMOTE_USER}/muw-server
-fi
-pm2 save --silent
-echo "pm2 status:"
-pm2 describe muw-server | head -20
+systemctl --user restart muw-server
+sleep 2
+systemctl --user --no-pager status muw-server | head -12
 SHELL
 
 echo "[6/6] nginx site template written to $STAGING/muw-nginx.conf — requires sudo to install:"
