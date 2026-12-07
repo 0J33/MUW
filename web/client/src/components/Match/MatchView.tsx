@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { ChampionInstance, Direction, GameStateView } from '@muw/shared';
-import { Board } from '../Board/Board.js';
-import { AbilityTray } from '../AbilityTray/AbilityTray.js';
+import { Board, type BoardFx, type FxKind } from '../Board/Board.js';
+import { AbilityTray, SurrenderButton } from '../AbilityTray/AbilityTray.js';
 import { ChampionCard } from '../ChampionCard/ChampionCard.js';
 import { TurnTracker } from '../TurnTracker/TurnTracker.js';
 import { SettingsCog } from '../Settings/SettingsCog.js';
+import { Sheet } from '../ui/Sheet.js';
 import { useSfx } from '../../hooks/useSfx.js';
 import { LEADER_POWERS } from '../leader/leaderPowers.js';
-import { StarIcon } from '../icons/Icons.js';
+import { portraitUrl } from '../dossier/copy.js';
+import { MenuDotsIcon, StarIcon } from '../icons/Icons.js';
 
 type Intent =
   | { kind: 'none' }
@@ -28,194 +30,156 @@ export interface MatchActions {
 interface LogEntry { id: number; text: string; tone: 'info' | 'damage' | 'heal' | 'effect' | 'turn' | 'leader' }
 
 export function MatchView({
-  state, viewerUserId, actions, headerExtra,
+  state, viewerUserId, actions, headerExtra, modeLabel, opponentLabel, onRematch, neutralVerdict, selfLabel,
 }: {
   state: GameStateView;
   viewerUserId: string;
   actions: MatchActions;
   headerExtra?: React.ReactNode;
+  modeLabel?: string;
+  opponentLabel?: string;
+  onRematch?: () => void;
+  // Hotseat: both players share the screen, so the verdict names the
+  // winner instead of speaking to "you".
+  neutralVerdict?: boolean;
+  // Label for the viewer's own strip ("You" unless the seat is shared).
+  selfLabel?: string;
 }) {
   const [intent, setIntent] = useState<Intent>({ kind: 'none' });
   const { play } = useSfx();
 
   const me = state.players.find(p => p.userId === viewerUserId);
   const myIndex: 0 | 1 = (me?.seatIndex ?? 0) as 0 | 1;
-  const isMyTurn = !!state.currentChampionId && state.champions.find(c => c.id === state.currentChampionId)?.ownerIndex === myIndex;
   const currentChamp = state.champions.find(c => c.id === state.currentChampionId) ?? null;
+  const isMyTurn = !!currentChamp && currentChamp.ownerIndex === myIndex;
   const isLeader = currentChamp ? me?.leader === currentChamp.name : false;
   const leaderUsed = myIndex === 0 ? state.firstLeaderAbilityUsed : state.secondLeaderAbilityUsed;
 
-  // ─── Floating damage / heal numbers ──────────────────────────────────
-  const prevHpRef = useRef<Record<string, number>>({});
-  const [floaters, setFloaters] = useState<Array<{ id: string; x: number; y: number; delta: number; key: number }>>([]);
-  const floaterKeyRef = useRef(0);
-
-  // ─── Per-cell visual effect overlays (damage flash / heal aura / cc ring) ─
-  type FxKind = 'damage' | 'heal' | 'cc';
-  const [fxOverlays, setFxOverlays] = useState<Array<{ key: number; kind: FxKind; x: number; y: number }>>([]);
+  // ─── Feedback derived from state diffs ───────────────────────────────
+  // Every snapshot is diffed against the last one: HP changes become a
+  // floating number + a wash (and a shake for damage), new effects a violet
+  // wash, removed champions a K.O. ghost, and every change a log line.
+  const [fx, setFx] = useState<BoardFx>({ washes: {}, floaters: [], ghosts: [] });
   const fxKeyRef = useRef(0);
-  function pushFx(kind: FxKind, x: number, y: number) {
-    fxKeyRef.current += 1;
-    const key = fxKeyRef.current;
-    setFxOverlays(prev => [...prev, { key, kind, x, y }].slice(-12));
-    setTimeout(() => { setFxOverlays(prev => prev.filter(f => f.key !== key)); }, 1000);
+  const timersRef = useRef<number[]>([]);
+  useEffect(() => () => { for (const t of timersRef.current) clearTimeout(t); }, []);
+  function later(fn: () => void, ms: number) {
+    const t = window.setTimeout(fn, ms);
+    timersRef.current.push(t);
   }
 
-  // ─── Action log ──────────────────────────────────────────────────────
-  // We diff successive state snapshots and synthesize human-readable lines.
-  const prevSnapshotRef = useRef<{
-    hp: Record<string, number>; pos: Record<string, [number, number]>;
-    effects: Record<string, string[]>; current: string | null; alive: Set<string>;
+  const prevRef = useRef<{
+    hp: Record<string, number>;
+    effects: Record<string, string[]>;
+    current: string | null;
+    champs: Record<string, ChampionInstance>;
   } | null>(null);
   const [log, setLog] = useState<LogEntry[]>([]);
   const logIdRef = useRef(0);
-  function pushLog(text: string, tone: LogEntry['tone'] = 'info') {
-    logIdRef.current += 1;
-    setLog(prev => [...prev, { id: logIdRef.current, text, tone }].slice(-50));
-  }
-
-  // Mobile info drawer — on phones/tablets the Turn Order, Action Log and
-  // Active Champion side panels are hidden for space, so surface them all in a
-  // bottom sheet reachable from the header.
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
-    // Build current snapshot.
     const snap = {
       hp: {} as Record<string, number>,
-      pos: {} as Record<string, [number, number]>,
       effects: {} as Record<string, string[]>,
       current: state.currentChampionId,
-      alive: new Set(state.champions.map(c => c.id)),
+      champs: {} as Record<string, ChampionInstance>,
     };
     for (const c of state.champions) {
       snap.hp[c.id] = c.currentHP;
-      snap.pos[c.id] = [c.x, c.y];
       snap.effects[c.id] = c.appliedEffects.map(e => `${e.name}:${e.duration}`);
+      snap.champs[c.id] = c;
     }
+    const prev = prevRef.current;
+    prevRef.current = snap;
+    if (!prev) return;
 
-    // Damage floaters + per-cell hit/heal flash effects.
-    const prev = prevHpRef.current;
-    const nextFloaters: typeof floaters = [];
+    const lines: Array<Omit<LogEntry, 'id'>> = [];
+    const washes: BoardFx['washes'] = {};
+    const floaters: BoardFx['floaters'] = [];
+    const ghosts: BoardFx['ghosts'] = [];
+    const bump = () => { fxKeyRef.current += 1; return fxKeyRef.current; };
+
     for (const c of state.champions) {
-      const prevHp = prev[c.id];
-      if (typeof prevHp === 'number' && prevHp !== c.currentHP) {
-        floaterKeyRef.current += 1;
-        nextFloaters.push({ id: c.id, x: c.x, y: c.y, delta: c.currentHP - prevHp, key: floaterKeyRef.current });
-        pushFx(c.currentHP < prevHp ? 'damage' : 'heal', c.x, c.y);
+      const before = prev.hp[c.id];
+      if (typeof before === 'number' && before !== c.currentHP) {
+        const delta = c.currentHP - before;
+        const kind: FxKind = delta < 0 ? 'damage' : 'heal';
+        washes[c.id] = { key: bump(), kind };
+        floaters.push({ key: bump(), x: c.x, y: c.y, delta });
+        lines.push(delta < 0 ? { text: `${c.name} took ${-delta} damage`, tone: 'damage' } : { text: `${c.name} healed ${delta}`, tone: 'heal' });
       }
-      prev[c.id] = c.currentHP;
+      const was = new Set(prev.effects[c.id] ?? []);
+      const now = new Set(snap.effects[c.id] ?? []);
+      let gained = false;
+      for (const e of now) {
+        const [name] = e.split(':');
+        if (![...was].some(x => x.startsWith(`${name}:`))) { lines.push({ text: `${c.name} gained ${name}`, tone: 'effect' }); gained = true; }
+      }
+      for (const e of was) {
+        const [name] = e.split(':');
+        if (![...now].some(x => x.startsWith(`${name}:`))) lines.push({ text: `${c.name}: ${name} expired`, tone: 'effect' });
+      }
+      if (gained && !washes[c.id]) washes[c.id] = { key: bump(), kind: 'cc' };
     }
-    for (const k of Object.keys(prev)) if (!snap.alive.has(k)) delete prev[k];
-    if (nextFloaters.length) {
-      setFloaters(prevList => [...prevList, ...nextFloaters].slice(-12));
-      for (const f of nextFloaters) {
-        setTimeout(() => { setFloaters(prevList => prevList.filter(x => x.key !== f.key)); }, 900);
+    for (const id of Object.keys(prev.champs)) {
+      if (!snap.champs[id]) {
+        const gone = prev.champs[id]!;
+        ghosts.push({ key: bump(), champ: gone });
+        if (prev.hp[id] && prev.hp[id]! > 0) floaters.push({ key: bump(), x: gone.x, y: gone.y, delta: -prev.hp[id]! });
+        lines.push({ text: `${gone.name} was knocked out`, tone: 'damage' });
       }
+    }
+    if (prev.current !== snap.current && snap.current) {
+      const c = snap.champs[snap.current];
+      if (c) lines.push({ text: `${c.name}'s turn`, tone: 'turn' });
     }
 
-    // Action log entries from snapshot diff.
-    const prevSnap = prevSnapshotRef.current;
-    if (prevSnap) {
-      const championsByName = new Map<string, ChampionInstance>();
-      for (const c of state.champions) championsByName.set(c.id, c);
-
-      // HP changes (damage / heal) — deduplicate when one ability hits
-      // multiple targets in one tick by grouping per-recipient lines.
-      for (const c of state.champions) {
-        const prevHp = prevSnap.hp[c.id];
-        if (typeof prevHp === 'number' && prevHp !== c.currentHP) {
-          const delta = c.currentHP - prevHp;
-          if (delta < 0) pushLog(`${c.name} took ${-delta} damage`, 'damage');
-          else pushLog(`${c.name} healed ${delta}`, 'heal');
-        }
-      }
-      // KOs
-      for (const id of prevSnap.alive) {
-        if (!snap.alive.has(id)) {
-          // We have to look at prevSnap to know who died (their record is gone from state.champions).
-          const prevName = inferNameFromId(id);
-          if (prevName) pushLog(`${prevName} was knocked out`, 'damage');
-        }
-      }
-      // Effect changes
-      for (const c of state.champions) {
-        const before = new Set(prevSnap.effects[c.id] ?? []);
-        const after = new Set(snap.effects[c.id] ?? []);
-        let gainedAny = false;
-        for (const e of after) {
-          if (!before.has(e)) {
-            const [name] = e.split(':');
-            // Skip pure timer-decrement events by checking the bare name prefix.
-            const wasOnByName = [...before].some(x => x.startsWith(`${name}:`));
-            if (!wasOnByName) {
-              pushLog(`${c.name} gained ${name}`, 'effect');
-              gainedAny = true;
-            }
-          }
-        }
-        if (gainedAny) pushFx('cc', c.x, c.y);
-        for (const e of before) {
-          const [name] = e.split(':');
-          const stillOnByName = [...after].some(x => x.startsWith(`${name}:`));
-          if (!stillOnByName) pushLog(`${c.name}: ${name} expired`, 'effect');
-        }
-      }
-      // Turn change
-      if (prevSnap.current !== snap.current && snap.current) {
-        const c = state.champions.find(c => c.id === snap.current);
-        if (c) pushLog(`${c.name}'s turn`, 'turn');
-      }
-      // Leader power used
-      if (!prevSnap && (state.firstLeaderAbilityUsed || state.secondLeaderAbilityUsed)) { /* noop */ }
+    if (lines.length) {
+      setLog(old => [...old, ...lines.map(l => { logIdRef.current += 1; return { ...l, id: logIdRef.current }; })].slice(-60));
     }
-    prevSnapshotRef.current = snap;
+    if (Object.keys(washes).length || floaters.length || ghosts.length) {
+      setFx(old => ({
+        washes: { ...old.washes, ...washes },
+        floaters: [...old.floaters, ...floaters].slice(-12),
+        ghosts: [...old.ghosts, ...ghosts],
+      }));
+      const fk = new Set(floaters.map(f => f.key));
+      const gk = new Set(ghosts.map(g => g.key));
+      later(() => { setFx(old => ({ ...old, floaters: old.floaters.filter(f => !fk.has(f.key)) })); }, 900);
+      if (ghosts.length) later(() => { setFx(old => ({ ...old, ghosts: old.ghosts.filter(g => !gk.has(g.key)) })); }, 1250);
+      if (ghosts.length) play('die');
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
-  // Helper: try to recover a sensible name from a champion id like
-  // "c_0_Captain_America_3". Used when the champion is no longer in the
-  // current state because they were just KO'd.
-  function inferNameFromId(id: string): string | null {
-    const m = /^c_[01]_(.+?)_\d+$/.exec(id);
-    if (!m) return null;
-    return m[1]!.replace(/_/g, ' ');
-  }
 
-  // ─── Direction key mapping (W/S/Arrows) ──────────────────────────────
-  // Player 1 sees the board flipped relative to engine coords, so their
-  // visual UP = engine DOWN. LEFT/RIGHT are unchanged because we only
-  // mirror rows, not columns.
-  const flipVertical = myIndex === 1;
+  // ─── Keyboard ────────────────────────────────────────────────────────
+  // Player 1 sees the board flipped, so their visual UP is engine DOWN.
+  const flip = myIndex === 1;
   const dirKeys: Record<string, Direction> = {
-    ArrowUp:    flipVertical ? 'DOWN' : 'UP',
-    ArrowDown:  flipVertical ? 'UP'   : 'DOWN',
-    ArrowLeft:  'LEFT',
-    ArrowRight: 'RIGHT',
-    w:          flipVertical ? 'DOWN' : 'UP',
-    s:          flipVertical ? 'UP'   : 'DOWN',
-    a:          'LEFT',
-    d:          'RIGHT',
+    ArrowUp: flip ? 'DOWN' : 'UP', ArrowDown: flip ? 'UP' : 'DOWN', ArrowLeft: 'LEFT', ArrowRight: 'RIGHT',
+    w: flip ? 'DOWN' : 'UP', s: flip ? 'UP' : 'DOWN', a: 'LEFT', d: 'RIGHT',
   };
 
-  function triggerAbilityByIndex(i: number) {
-    if (!currentChamp) return;
-    const a = currentChamp.abilities[i];
+  function triggerAbility(name: string): void {
+    const a = currentChamp?.abilities.find(x => x.name === name);
     if (!a) return;
-    triggerAbility(a.name);
+    if (a.castArea === 'SELFTARGET') { actions.castAbility(name, { kind: 'self' }); play(a.kind === 'HEL' ? 'heal' : 'cast'); return; }
+    if (a.castArea === 'TEAMTARGET') { actions.castAbility(name, { kind: 'team' }); play(a.kind === 'HEL' ? 'heal' : 'cast'); return; }
+    if (a.castArea === 'SURROUND') { actions.castAbility(name, { kind: 'surround' }); play('cast'); return; }
+    setIntent(prev => (prev.kind === 'castAbility' && prev.abilityName === name ? { kind: 'none' } : { kind: 'castAbility', abilityName: name, area: a.castArea }));
   }
 
   useEffect(() => {
     function onKey(ev: KeyboardEvent) {
       if (ev.target instanceof HTMLInputElement || ev.target instanceof HTMLTextAreaElement) return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
       const dir = dirKeys[ev.key];
-      // Move intent is "sticky" — the picker stays open after each move so
-      // the player can chain moves without re-clicking Move. They dismiss it
-      // with Escape (or the on-screen cancel button). Attacks / abilities
-      // are one-shots and still reset.
-      if (intent.kind === 'move' && dir) { actions.move(dir); play('move'); return; }
-      if (intent.kind === 'attack' && dir) { actions.attack(dir); setIntent({ kind: 'none' }); play('attack'); return; }
-      if (intent.kind === 'castAbility' && dir && (intent.area === 'DIRECTIONAL')) {
+      // Move stays armed so moves can be chained; Esc dismisses it.
+      if (intent.kind === 'move' && dir) { ev.preventDefault(); actions.move(dir); play('move'); return; }
+      if (intent.kind === 'attack' && dir) { ev.preventDefault(); actions.attack(dir); setIntent({ kind: 'none' }); play('attack'); return; }
+      if (intent.kind === 'castAbility' && dir && intent.area === 'DIRECTIONAL') {
+        ev.preventDefault();
         actions.castAbility(intent.abilityName, { kind: 'direction', dir });
         setIntent({ kind: 'none' });
         play('cast');
@@ -226,54 +190,35 @@ export function MatchView({
       if (ev.key === 'f') setIntent({ kind: 'attack' });
       if (ev.key === 'e') { actions.endTurn(); play('select'); }
       if (ev.key === 'l' && isLeader && !leaderUsed) { actions.leaderAbility(); play('leader'); }
-      if (ev.key === '1') triggerAbilityByIndex(0);
-      if (ev.key === '2') triggerAbilityByIndex(1);
-      if (ev.key === '3') triggerAbilityByIndex(2);
+      if (ev.key === '1' || ev.key === '2' || ev.key === '3') {
+        const a = currentChamp?.abilities[Number(ev.key) - 1];
+        if (a) triggerAbility(a.name);
+      }
     }
     window.addEventListener('keydown', onKey);
     return () => { window.removeEventListener('keydown', onKey); };
-  }, [intent, actions, play, isLeader, leaderUsed, currentChamp, dirKeys]);
+  });
 
   const selectable = useMemo(() => selectableFor(intent, currentChamp, state), [intent, currentChamp, state]);
-
-  // For the on-screen direction picker we hide arrows that would correspond
-  // to invalid moves / attacks / directional casts. Computed off the same
-  // engine logic that would reject them server-side, so the UI stays honest.
   const validDirs = useMemo(() => validEngineDirsFor(intent, currentChamp, state), [intent, currentChamp, state]);
 
   function onCellClick(x: number, y: number): void {
-    if (intent.kind === 'castAbility' && (intent.area === 'SINGLETARGET')) {
+    if (intent.kind === 'castAbility' && intent.area === 'SINGLETARGET') {
+      if (selectable && !selectable.has(`${x},${y}`)) return;
       actions.castAbility(intent.abilityName, { kind: 'cell', x, y });
       setIntent({ kind: 'none' });
       play('cast');
     }
   }
 
-  function triggerAbility(name: string): void {
-    const a = currentChamp?.abilities.find(x => x.name === name);
-    if (!a) return;
-    if (a.castArea === 'SELFTARGET') { actions.castAbility(name, { kind: 'self' }); play(a.kind === 'HEL' ? 'heal' : 'cast'); return; }
-    if (a.castArea === 'TEAMTARGET') { actions.castAbility(name, { kind: 'team' }); play(a.kind === 'HEL' ? 'heal' : 'cast'); return; }
-    if (a.castArea === 'SURROUND')   { actions.castAbility(name, { kind: 'surround' }); play('cast'); return; }
-    setIntent({ kind: 'castAbility', abilityName: name, area: a.castArea });
-  }
-
-  // Direction picker is only shown when an intent needs a direction AND it's
-  // the viewer's turn AND we have a current champion to anchor it on.
   const showPicker = isMyTurn && currentChamp && (
-    intent.kind === 'move' || intent.kind === 'attack' ||
-    (intent.kind === 'castAbility' && intent.area === 'DIRECTIONAL')
+    intent.kind === 'move' || intent.kind === 'attack' || (intent.kind === 'castAbility' && intent.area === 'DIRECTIONAL')
   );
   const pickerProp = showPicker ? {
     championId: currentChamp.id,
     validEngineDirs: validDirs,
     onPick: (engineDir: Direction) => {
-      if (intent.kind === 'move') {
-        actions.move(engineDir);
-        play('move');
-        // Keep the move picker open for chained moves; user dismisses with Esc / cancel.
-        return;
-      }
+      if (intent.kind === 'move') { actions.move(engineDir); play('move'); return; }
       if (intent.kind === 'attack') { actions.attack(engineDir); play('attack'); }
       else if (intent.kind === 'castAbility' && intent.area === 'DIRECTIONAL') {
         actions.castAbility(intent.abilityName, { kind: 'direction', dir: engineDir });
@@ -284,8 +229,6 @@ export function MatchView({
     onCancel: () => { setIntent({ kind: 'none' }); },
   } : null;
 
-  // Compute leader-ids BEFORE any conditional early-return — the rules of
-  // hooks require useMemo to run on every render in the same order.
   const leaderIds = useMemo(() => {
     const out = new Set<string>();
     for (const p of state.players) {
@@ -297,16 +240,27 @@ export function MatchView({
   }, [state.players, state.champions]);
   const myLeaderChamp = state.champions.find(c => c.ownerIndex === myIndex && leaderIds.has(c.id)) ?? null;
 
-  // Hold the victory screen back for a beat so the killing-blow floater /
-  // damage flash / KO animation can finish playing out before the overlay
-  // takes over. Surrender skips the delay — there's no animation to wait
-  // for, the player just clicked Concede and expects an immediate result.
+  // ─── Inspection: hover on desktop, tap anywhere ──────────────────────
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [sheet, setSheet] = useState<null | { kind: 'info' } | { kind: 'unit'; id: string }>(null);
+  // A new turn clears any queued intent and returns the rail to the
+  // active champion.
+  useEffect(() => { setIntent({ kind: 'none' }); setHovered(null); }, [state.currentChampionId]);
+  const railChamp = state.champions.find(c => c.id === hovered) ?? currentChamp;
+  // Desktop has a rail that shows the inspected file; narrower layouts
+  // open it in a sheet. Tap works the same everywhere, nothing is hover-only.
+  function inspect(c: ChampionInstance) {
+    if (window.matchMedia('(min-width: 1024px)').matches) setHovered(c.id);
+    else setSheet({ kind: 'unit', id: c.id });
+  }
+  const sheetChamp = sheet?.kind === 'unit' ? state.champions.find(c => c.id === sheet.id) ?? null : currentChamp;
+
+  // Hold the verdict for a beat so the final K.O. plays out.
   const [showVictory, setShowVictory] = useState(false);
   useEffect(() => {
     if (state.phase === 'ended') {
-      const delay = state.endReason === 'surrendered' ? 0 : 1000;
-      if (delay === 0) { setShowVictory(true); return undefined; }
-      const t = setTimeout(() => { setShowVictory(true); }, delay);
+      if (state.endReason === 'surrendered') { setShowVictory(true); return undefined; }
+      const t = setTimeout(() => { setShowVictory(true); }, 1100);
       return () => { clearTimeout(t); };
     }
     setShowVictory(false);
@@ -316,119 +270,122 @@ export function MatchView({
   if (state.phase === 'ended' && showVictory) {
     const winner = state.winnerIndex !== null ? state.players[state.winnerIndex] : null;
     const won = winner?.userId === viewerUserId;
-    return <VictoryScreen won={won} winnerName={winner?.username ?? ''} />;
+    return <VictoryScreen won={won} neutral={neutralVerdict} winnerName={winner?.username ?? ''} endReason={state.endReason} survivors={state.champions} onRematch={onRematch} />;
   }
 
   const enemySeat = state.players.find(p => p.userId !== viewerUserId);
   const mySeat = state.players.find(p => p.userId === viewerUserId);
+  const enemyIndex = (myIndex === 0 ? 1 : 0) as 0 | 1;
+  const enemyLeaderUsed = myIndex === 0 ? state.secondLeaderAbilityUsed : state.firstLeaderAbilityUsed;
+  const pending = intent.kind === 'none' ? null : intent.kind === 'castAbility' ? intent.abilityName : intent.kind;
+  const turnOwner = currentChamp ? state.players.find(p => p.seatIndex === currentChamp.ownerIndex) : null;
 
-  // Floater visual position depends on whether we flipped the board for the viewer.
-  const floaterRow = (engineX: number) => myIndex === 0 ? state.board.length - 1 - engineX : engineX;
+  const hint = !isMyTurn ? null
+    : intent.kind === 'move' ? 'Pick a direction to move. Moves chain until you cancel.'
+    : intent.kind === 'attack' ? 'Pick a direction to attack.'
+    : intent.kind === 'castAbility' && intent.area === 'DIRECTIONAL' ? `${intent.abilityName}: pick a direction.`
+    : intent.kind === 'castAbility' && intent.area === 'SINGLETARGET' ? `${intent.abilityName}: tap a marked square.`
+    : null;
+
+  const turnBanner = (
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.div
+        key={state.currentChampionId ?? 'none'}
+        initial={{ opacity: 0, filter: 'blur(4px)' }}
+        animate={{ opacity: 1, filter: 'blur(0px)' }}
+        exit={{ opacity: 0, filter: 'blur(4px)' }}
+        transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+        className="flex items-center gap-2 min-w-0"
+      >
+        {currentChamp && (
+          <>
+            <span
+              className="t-label px-2 py-1 rounded-[3px] shrink-0"
+              style={isMyTurn ? { background: 'var(--manila)', color: 'var(--manila-ink)' } : { background: 'var(--desk-3)', color: 'var(--chalk-2)' }}
+            >
+              {isMyTurn ? 'Your turn' : `${opponentLabel ?? turnOwner?.username ?? 'Opponent'}`}
+            </span>
+            <span className="font-ui font-bold truncate">{currentChamp.name}</span>
+            <span className="t-typed text-chalk-2 text-sm shrink-0">{currentChamp.currentActionPoints} AP</span>
+          </>
+        )}
+      </motion.div>
+    </AnimatePresence>
+  );
 
   return (
-    <div className="h-svh w-screen flex flex-col p-2 sm:p-3 md:p-4 gap-2 overflow-hidden">
-      <header className="flex items-center justify-between gap-2 sm:gap-3 flex-wrap shrink-0">
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <h1 className="font-pixel text-[0.7rem] sm:text-sm md:text-base text-muwGold drop-shadow-[0_2px_0_#b3001b] truncate">Marvel Ultimate War</h1>
-          <span className="font-pixel text-[0.55rem] sm:text-[0.7rem] text-gray-400 shrink-0">Room {state.code}</span>
-        </div>
-        <div className="font-pixel text-[0.62rem] sm:text-[0.78rem] text-center flex-1 min-w-[140px] order-3 sm:order-none w-full sm:w-auto">
-          {isMyTurn
-            ? <span className="text-muwGold">Your Turn — {currentChamp?.name}</span>
-            : <span className="text-gray-400">Opponent — {currentChamp?.name}</span>}
-        </div>
-        <div className="flex items-center gap-2 shrink-0">
-          {headerExtra}
-          {/* Mobile-only: opens the info sheet (turn order / log / active champ). */}
-          <button
-            className="lg:hidden pixel-btn pixel-btn-steel !px-2.5 !py-1.5 !text-[0.6rem]"
-            onClick={() => { setDrawerOpen(true); }}
-            aria-label="Open turn order, action log and champion info"
-            title="Turn order · log · champion info"
-          >Info</button>
-          <SettingsCog />
-        </div>
+    <div className="h-dvh w-screen flex flex-col overflow-hidden pt-safe px-safe pb-safe gap-2 lg:gap-3">
+      <header className="flex items-center gap-3 shrink-0 min-h-[44px]">
+        <a href="/" className="t-stencil text-[1.35rem] text-manila shrink-0 leading-none" aria-label="Back to menu">MUW</a>
+        <span className="t-label text-chalk-3 hidden sm:inline shrink-0">{modeLabel ?? `Room ${state.code}`}</span>
+        <div className="flex-1 min-w-0 flex justify-center">{turnBanner}</div>
+        {headerExtra}
+        <button className="btn btn-ghost btn-icon lg:hidden" onClick={() => { setSheet({ kind: 'info' }); }} aria-label="Match info: files, turn order, log">
+          <MenuDotsIcon size={20} />
+        </button>
+        <SettingsCog />
       </header>
 
-      <PlayerBar seat={enemySeat} champions={state.champions} forIndex={(myIndex === 0 ? 1 : 0) as 0 | 1} isCurrent={currentChamp?.ownerIndex !== myIndex} leaderUsed={myIndex === 0 ? state.secondLeaderAbilityUsed : state.firstLeaderAbilityUsed} label="Opponent" />
-
       <div className="flex-1 min-h-0 flex gap-3">
-        <aside className="hidden lg:flex shrink-0 w-44 flex-col gap-2 min-h-0">
-          <div className="font-pixel text-[0.7rem] text-gray-400">Turn Order</div>
-          <TurnTracker turnOrder={state.turnOrder} champions={state.champions} currentId={state.currentChampionId} leaderIds={leaderIds} />
-          <div className="font-pixel text-[0.7rem] text-gray-400 mt-1">Action Log</div>
-          <LogList log={log} />
+        <aside className="hidden lg:flex w-[208px] shrink-0 flex-col gap-3 min-h-0">
+          <section className="plate p-3">
+            <h2 className="t-label text-chalk-3 mb-2">Turn order</h2>
+            <TurnTracker turnOrder={state.turnOrder} champions={state.champions} currentId={state.currentChampionId} leaderIds={leaderIds} viewerIndex={myIndex} />
+          </section>
+          <section className="paper on-paper flex-1 min-h-0 flex flex-col p-3">
+            <h2 className="t-label text-ink-3 mb-1.5">Operations log</h2>
+            <LogList log={log} />
+          </section>
         </aside>
 
-        <div className="flex-1 relative flex items-center justify-center min-w-0 min-h-0">
-          <div className="relative aspect-square" style={{ width: 'min(100%, calc(100svh - 260px))', maxHeight: '100%' }}>
-            <Board state={state} viewerIndex={myIndex} selectableCells={selectable} onCellClick={onCellClick} directionPicker={pickerProp} leaderIds={leaderIds} />
-            {/* Per-cell impact / heal / crowd-control auras. Positioned with the
-                same percentage math as floaters; CSS keyframes carry the actual
-                animation. */}
-            {fxOverlays.map(fx => (
-              <div
-                key={fx.key}
-                className={`fx-overlay fx-${fx.kind}`}
-                style={cellOverlayStyle(floaterRow(fx.x), fx.y)}
+        <main className="flex-1 min-w-0 flex flex-col gap-2 min-h-0">
+          <SideStrip seat={enemySeat} champions={state.champions} forIndex={enemyIndex} viewerIndex={myIndex} leaderIds={leaderIds} leaderUsed={enemyLeaderUsed} currentId={state.currentChampionId} onPick={inspect} label={opponentLabel ?? enemySeat?.username ?? 'Opponent'} />
+          <div className="flex-1 min-h-0 relative" style={{ containerType: 'size' }}>
+            {/* The board leaves a 34px band above it for the intent hint, so
+                the hint never covers the map. */}
+            <div className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2" style={{ top: 'calc(50% + 17px)', width: 'min(100cqw, calc(100cqh - 34px))', height: 'min(100cqw, calc(100cqh - 34px))' }}>
+              <Board
+                state={state}
+                viewerIndex={myIndex}
+                selectableCells={selectable}
+                onCellClick={onCellClick}
+                onUnitClick={inspect}
+                onUnitHover={(c) => { setHovered(c?.id ?? null); }}
+                directionPicker={pickerProp}
+                leaderIds={leaderIds}
+                fx={fx}
               />
-            ))}
-            <AnimatePresence>
-              {floaters.map(f => (
-                <motion.div
-                  key={f.key}
-                  initial={{ opacity: 0, y: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, y: -46, scale: 1.2 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.9, ease: 'easeOut' }}
-                  className={`absolute pointer-events-none font-pixel text-base drop-shadow-[2px_2px_0_#000] ${f.delta < 0 ? 'text-red-400' : 'text-emerald-300'}`}
-                  style={floaterStyle(floaterRow(f.x), f.y)}
-                >
-                  {f.delta > 0 ? `+${f.delta}` : f.delta}
-                </motion.div>
-              ))}
-            </AnimatePresence>
+              <AnimatePresence>
+                {hint && (
+                  <motion.div
+                    key="hint"
+                    initial={{ opacity: 0, transform: 'translate(-50%, -6px)' }}
+                    animate={{ opacity: 1, transform: 'translate(-50%, 0px)' }}
+                    exit={{ opacity: 0, transform: 'translate(-50%, -6px)' }}
+                    transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                    className="absolute left-1/2 bottom-full mb-1.5 z-40 paper px-3 py-1 t-typed text-[0.78rem] font-bold whitespace-nowrap max-w-[96%] truncate"
+                    role="status"
+                  >
+                    {hint} <span className="hidden sm:inline text-ink-3">Esc cancels.</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
-        </div>
+          <SideStrip seat={mySeat} champions={state.champions} forIndex={myIndex} viewerIndex={myIndex} leaderIds={leaderIds} leaderUsed={leaderUsed} currentId={state.currentChampionId} onPick={inspect} label={selfLabel ?? 'You'} />
+        </main>
 
-        <aside className="hidden md:flex shrink-0 w-72 flex-col gap-2 min-h-0">
-          <div className="font-pixel text-[0.7rem] text-gray-400">Active Champion</div>
-          <AnimatePresence mode="wait">
-            {currentChamp && (
-              <motion.div key={currentChamp.id} initial={{ opacity: 0, x: 8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 8 }} transition={{ duration: 0.2 }}>
-                {/* Use the hover variant so we get small portrait + full
-                    stats + abilities + active effects, all in one slot. */}
-                <ChampionCard champ={currentChamp} hover />
-              </motion.div>
-            )}
-          </AnimatePresence>
-          {/* Reserve fixed slots so the sidebar doesn't reflow when the leader
-              dies or when an intent is queued mid-turn. */}
-          <div className="arcade-frame p-2 space-y-1 min-h-[120px]">
-            {myLeaderChamp ? (
-              <>
-                <div className="font-pixel text-[0.62rem] text-muwGold flex items-baseline justify-between">
-                  <span>Your Leader Power</span>
-                  <span className="text-gray-400">{leaderUsed ? 'Used' : 'Ready'}</span>
-                </div>
-                <div className="font-pixel text-[0.7rem] text-white">{LEADER_POWERS[myLeaderChamp.kind].name}</div>
-                <div className="font-vt text-[0.85rem] text-gray-300 leading-tight">{LEADER_POWERS[myLeaderChamp.kind].description}</div>
-                <div className="font-pixel text-[0.55rem] text-gray-500">Used by {myLeaderChamp.name}</div>
-              </>
-            ) : (
-              <div className="font-pixel text-[0.62rem] text-gray-500">Your leader has fallen.</div>
-            )}
-          </div>
-          <div className="arcade-frame-gold p-2 font-pixel text-[0.62rem] text-muwGold leading-relaxed min-h-[44px]" style={{ visibility: intent.kind === 'none' ? 'hidden' : 'visible' }}>
-            {intent.kind === 'move' && 'Pick a direction with the on-screen arrows or W A S D.'}
-            {intent.kind === 'attack' && 'Pick an attack direction with the on-screen arrows or W A S D.'}
-            {intent.kind === 'castAbility' && intent.area === 'DIRECTIONAL' && 'Pick a direction with the on-screen arrows or W A S D.'}
-            {intent.kind === 'castAbility' && intent.area === 'SINGLETARGET' && 'Click a target cell on the board.'}
-          </div>
+        <aside className="hidden lg:flex w-[300px] shrink-0 flex-col gap-3 min-h-0 overflow-y-auto sheet-scroll pr-0.5">
+          {railChamp && (
+            <ChampionCard
+              champ={railChamp}
+              side={railChamp.ownerIndex === myIndex ? 'friend' : 'foe'}
+              isLeader={leaderIds.has(railChamp.id)}
+            />
+          )}
+          <LeaderPowerNote champ={myLeaderChamp} used={leaderUsed} />
         </aside>
       </div>
-
-      <PlayerBar seat={mySeat} champions={state.champions} forIndex={myIndex} isCurrent={currentChamp?.ownerIndex === myIndex} leaderUsed={leaderUsed} label="You" />
 
       <AbilityTray
         champion={currentChamp}
@@ -436,160 +393,143 @@ export function MatchView({
         leaderKind={myLeaderChamp?.kind ?? null}
         leaderAbilityUsed={leaderUsed}
         yourTurn={isMyTurn}
-        onAttack={() => { setIntent({ kind: 'attack' }); }}
-        onMove={() => { setIntent({ kind: 'move' }); }}
+        pending={pending}
+        onAttack={() => { setIntent(i => (i.kind === 'attack' ? { kind: 'none' } : { kind: 'attack' })); }}
+        onMove={() => { setIntent(i => (i.kind === 'move' ? { kind: 'none' } : { kind: 'move' })); }}
         onCastAbility={triggerAbility}
         onLeaderAbility={() => { actions.leaderAbility(); play('leader'); }}
         onEndTurn={() => { actions.endTurn(); play('select'); }}
         onSurrender={actions.surrender}
       />
 
-      {/* Mobile info sheet — parity for the desktop side panels. */}
-      <AnimatePresence>
-        {drawerOpen && (
-          <motion.div
-            className="fixed inset-0 z-40 lg:hidden flex flex-col justify-end"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-          >
-            <div className="absolute inset-0 bg-black/70" onClick={() => { setDrawerOpen(false); }} />
-            <motion.div
-              className="relative w-full max-h-[85svh] flex flex-col arcade-frame bg-muwInk"
-              initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
-              transition={{ type: 'spring', damping: 26, stiffness: 260 }}
-            >
-              <div className="flex items-center justify-between px-3 py-2 border-b border-white/10 shrink-0">
-                <span className="font-pixel text-[0.7rem] text-muwGold">Match Info</span>
-                <button className="pixel-btn pixel-btn-steel !px-2.5 !py-1.5 !text-[0.6rem]" onClick={() => { setDrawerOpen(false); }} aria-label="Close">Close</button>
+      <Sheet open={!!sheet} onClose={() => { setSheet(null); }} title={sheet?.kind === 'unit' ? 'Champion file' : 'Match file'}>
+        <div className="space-y-4">
+          {sheetChamp && (
+            <ChampionCard champ={sheetChamp} side={sheetChamp.ownerIndex === myIndex ? 'friend' : 'foe'} isLeader={leaderIds.has(sheetChamp.id)} />
+          )}
+          {sheet?.kind === 'info' && (
+            <>
+              <LeaderPowerNote champ={myLeaderChamp} used={leaderUsed} />
+              <section className="plate p-3">
+                <h2 className="t-label text-chalk-3 mb-2">Turn order</h2>
+                <TurnTracker turnOrder={state.turnOrder} champions={state.champions} currentId={state.currentChampionId} leaderIds={leaderIds} viewerIndex={myIndex} />
+              </section>
+              <section className="paper on-paper p-3 flex flex-col h-56">
+                <h2 className="t-label text-ink-3 mb-1.5">Operations log</h2>
+                <LogList log={log} />
+              </section>
+              <div className="flex justify-end">
+                <SurrenderButton onConfirm={() => { setSheet(null); actions.surrender(); }} />
               </div>
-              <div className="flex-1 min-h-0 overflow-y-auto thin-scroll p-3 space-y-3">
-                {currentChamp && (
-                  <div>
-                    <div className="font-pixel text-[0.62rem] text-gray-400 mb-1">
-                      {isMyTurn ? 'Your Champion' : 'Active Champion'}
-                    </div>
-                    <ChampionCard champ={currentChamp} hover />
-                  </div>
-                )}
-                <div>
-                  <div className="font-pixel text-[0.62rem] text-muwGold mb-1">Your Leader Power</div>
-                  <div className="arcade-frame p-2 space-y-1">
-                    {myLeaderChamp ? (
-                      <>
-                        <div className="font-pixel text-[0.62rem] text-white flex items-baseline justify-between">
-                          <span>{LEADER_POWERS[myLeaderChamp.kind].name}</span>
-                          <span className="text-gray-400">{leaderUsed ? 'Used' : 'Ready'}</span>
-                        </div>
-                        <div className="font-vt text-[0.85rem] text-gray-300 leading-tight">{LEADER_POWERS[myLeaderChamp.kind].description}</div>
-                      </>
-                    ) : (
-                      <div className="font-pixel text-[0.62rem] text-gray-500">Your leader has fallen.</div>
-                    )}
-                  </div>
-                </div>
-                <div>
-                  <div className="font-pixel text-[0.62rem] text-gray-400 mb-1">Turn Order</div>
-                  <TurnTracker turnOrder={state.turnOrder} champions={state.champions} currentId={state.currentChampionId} leaderIds={leaderIds} />
-                </div>
-                <div className="flex flex-col min-h-[8rem]">
-                  <div className="font-pixel text-[0.62rem] text-gray-400 mb-1">Action Log</div>
-                  <LogList log={log} className="h-40" />
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            </>
+          )}
+        </div>
+      </Sheet>
     </div>
   );
 }
 
-// Scrolling action-log list, glued to the newest entry. Shared by the desktop
-// sidebar and the mobile info sheet.
-function LogList({ log, className }: { log: LogEntry[]; className?: string }) {
-  const ref = useRef<HTMLDivElement | null>(null);
+function LeaderPowerNote({ champ, used }: { champ: ChampionInstance | null; used: boolean }) {
+  return (
+    <section className="manila p-3">
+      {champ ? (
+        <>
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="t-stencil text-[1.5rem] flex items-center gap-1.5"><StarIcon size={16} />{LEADER_POWERS[champ.kind].name}</h2>
+            <span className="t-label px-1.5 py-0.5 rounded-[2px]" style={used ? { color: 'rgba(58,42,16,0.6)' } : { background: 'var(--manila-ink)', color: 'var(--manila)' }}>{used ? 'Used' : 'Ready'}</span>
+          </div>
+          <p className="t-typed text-[0.8rem] leading-snug mt-1">{LEADER_POWERS[champ.kind].description}</p>
+          <p className="t-typed text-[0.8rem] mt-2 opacity-80">Your leader power. Fires on {champ.name}&apos;s turn, once per match.</p>
+        </>
+      ) : (
+        <>
+          <h2 className="t-stencil text-[1.5rem]">Leader fallen</h2>
+          <p className="t-typed text-[0.85rem] mt-1">Your leader power is lost with them.</p>
+        </>
+      )}
+    </section>
+  );
+}
+
+function LogList({ log }: { log: LogEntry[] }) {
+  const ref = useRef<HTMLOListElement | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [log.length]);
   return (
-    <div ref={ref} className={`arcade-frame p-2 overflow-y-auto thin-scroll text-[0.78rem] font-vt leading-tight space-y-0.5 ${className ?? 'flex-1 min-h-0'}`}>
-      {log.length === 0 && <div className="text-gray-500">Waiting for the first move…</div>}
+    <ol ref={ref} className="flex-1 min-h-0 overflow-y-auto sheet-scroll t-typed text-[0.78rem] leading-snug space-y-0.5 pr-1" aria-live="polite">
+      {log.length === 0 && <li className="text-ink-3">Waiting for the first move.</li>}
       {log.map(e => (
-        <div key={e.id} className={
-          e.tone === 'damage' ? 'text-red-300' :
-          e.tone === 'heal' ? 'text-emerald-300' :
-          e.tone === 'effect' ? 'text-indigo-300' :
-          e.tone === 'turn' ? 'text-muwGold' : 'text-gray-200'
-        }>{e.text}</div>
+        <li key={e.id} style={{
+          color: e.tone === 'damage' ? 'var(--foe)' : e.tone === 'heal' ? 'var(--heal)' : e.tone === 'effect' ? 'var(--cc)' : 'var(--ink)',
+          fontWeight: e.tone === 'turn' ? 700 : 400,
+          marginTop: e.tone === 'turn' ? '0.4rem' : undefined,
+        }}>{e.text}</li>
       ))}
-    </div>
+    </ol>
   );
 }
 
-function PlayerBar({ seat, champions, forIndex, isCurrent, leaderUsed, label }: {
-  seat: { userId: string; username: string; leader: string | null } | undefined;
+// One team in a single row: the bilateral strips above and below the board.
+function SideStrip({ seat, champions, forIndex, viewerIndex, leaderIds, leaderUsed, currentId, onPick, label }: {
+  seat: { username: string } | undefined;
   champions: ChampionInstance[];
   forIndex: 0 | 1;
-  isCurrent: boolean;
+  viewerIndex: 0 | 1;
+  leaderIds: Set<string>;
   leaderUsed: boolean;
+  currentId: string | null;
+  onPick: (c: ChampionInstance) => void;
   label: string;
 }) {
   if (!seat) return null;
   const team = champions.filter(c => c.ownerIndex === forIndex);
+  const side = forIndex === viewerIndex ? 'var(--friend)' : 'var(--foe)';
   return (
-    <div className={`arcade-frame ${isCurrent ? 'arcade-frame-gold' : ''} px-2 py-1 flex items-center gap-2 shrink-0 overflow-x-auto thin-scroll`}>
-      <div className="font-pixel text-[0.78rem] text-muwGold truncate max-w-[120px] shrink-0">{seat.username}</div>
-      <div className="font-pixel text-[0.62rem] text-gray-400 hidden sm:block shrink-0">{label}</div>
-      <div className="flex gap-1.5 flex-nowrap sm:flex-wrap">
+    <div className="flex items-center gap-2 shrink-0 min-h-[44px]">
+      <div className="shrink-0 w-[60px] sm:w-[92px] min-w-0">
+        <div className="font-ui font-bold text-[0.8125rem] truncate leading-tight" style={{ color: side, fontStretch: '70%' }}>{label}</div>
+        <div className="t-label text-[0.6rem] text-chalk-3 truncate hidden sm:block">Power {leaderUsed ? 'used' : 'ready'}</div>
+      </div>
+      <ul className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
         {team.map(c => {
-          const pct = Math.max(0, Math.min(100, (c.currentHP / c.maxHP) * 100));
-          const isLeader = c.name === seat.leader;
+          const pct = Math.max(0, Math.min(1, c.currentHP / c.maxHP));
+          const now = c.id === currentId;
           return (
-            <div
-              key={c.id}
-              className={`relative shrink-0 w-36 sm:w-44 bg-black/40 border ${isLeader ? 'border-muwGold' : 'border-white/10'} px-1.5 py-1`}
-              title={`${c.name}${isLeader ? ' (Leader)' : ''} — ${c.currentHP}/${c.maxHP} health`}
-            >
-              <div className="flex items-baseline justify-between gap-1 font-pixel text-[0.62rem]">
-                <span className="truncate flex items-center gap-1">
-                  {isLeader && <span className="text-muwGold inline-flex"><StarIcon size={8} /></span>}
-                  {c.name}
+            <li key={c.id} className="min-w-0">
+              <button
+                type="button"
+                onClick={() => { onPick(c); }}
+                className="w-full flex items-center gap-1.5 rounded-[4px] px-1.5 py-1 text-left min-h-[44px]"
+                style={{ background: now ? 'var(--desk-3)' : 'var(--desk-2)', boxShadow: now ? `inset 0 0 0 1.5px var(--manila)` : 'inset 0 0 0 1px var(--desk-line)' }}
+                aria-label={`${c.name}, ${c.currentHP} of ${c.maxHP} health. Open file.`}
+              >
+                <span className="w-7 h-7 shrink-0 rounded-[3px] flex items-center justify-center" style={{ background: 'var(--map)', boxShadow: `inset 0 0 0 1.5px ${side}` }}>
+                  <img src={portraitUrl(c.name)} alt="" className="sprite w-[80%] h-[80%] object-contain" />
                 </span>
-              </div>
-              <div className="relative h-3.5 bg-black/80 mt-1 overflow-hidden">
-                <div className="absolute inset-y-0 left-0 hp-bar-fill" style={{ width: `${pct}%` }} />
-                <div className="absolute inset-0 flex items-center justify-center font-pixel text-[0.55rem] text-white drop-shadow-[1px_1px_0_#000]">
-                  {c.currentHP} / {c.maxHP}
-                </div>
-              </div>
-            </div>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-1 font-ui text-[0.72rem] font-semibold leading-tight truncate text-chalk" style={{ fontStretch: '70%' }}>
+                    {leaderIds.has(c.id) && <span className="text-gold shrink-0"><StarIcon size={9} /></span>}
+                    <span className="truncate">{c.name}</span>
+                  </span>
+                  <span className="block mt-0.5 h-1 rounded-[1px] bg-desk overflow-hidden">
+                    <span className="block h-full origin-left" style={{ transform: `scaleX(${pct})`, background: pct < 0.3 ? 'var(--foe)' : 'var(--chalk)', transition: 'transform 320ms var(--ease-out)' }} />
+                  </span>
+                  <span className="t-typed text-[0.65rem] text-chalk-2 leading-none hidden sm:block mt-0.5">{c.currentHP}/{c.maxHP}</span>
+                </span>
+              </button>
+            </li>
           );
         })}
-      </div>
-      <div className="flex-1" />
-      <div className="font-pixel text-[0.62rem] text-gray-400 hidden sm:block shrink-0">Leader Power: {leaderUsed ? 'Used' : 'Ready'}</div>
+        {Array.from({ length: Math.max(0, 3 - team.length) }).map((_, i) => (
+          <li key={`ko-${i}`} className="min-h-[44px] rounded-[4px] border border-dashed border-desk-line flex items-center justify-center">
+            <span className="stamp text-[0.7rem]" style={{ ['--stamp-rot' as string]: '-4deg' }}>K.O.</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
-}
-
-function floaterStyle(renderRow: number, renderCol: number): React.CSSProperties {
-  return {
-    left: `${(renderCol + 0.5) * 20}%`,
-    top: `${(renderRow + 0.5) * 20}%`,
-    transform: 'translate(-50%, -50%)',
-  };
-}
-
-// Position an overlay div over a single board cell. The board is a 5×5 grid
-// occupying 100% of the wrapper; each cell is 20% × 20%.
-function cellOverlayStyle(renderRow: number, renderCol: number): React.CSSProperties {
-  return {
-    left: `${renderCol * 20}%`,
-    top: `${renderRow * 20}%`,
-    width: '20%',
-    height: '20%',
-    position: 'absolute',
-  };
 }
 
 function selectableFor(intent: Intent, c: ChampionInstance | null, state: GameStateView): Set<string> | undefined {
@@ -609,9 +549,8 @@ function selectableFor(intent: Intent, c: ChampionInstance | null, state: GameSt
   return out;
 }
 
-// Returns the set of engine directions that would actually do something for
-// the current intent. Used to gate the on-screen direction picker so the
-// player isn't offered moves they can't make / attacks that would whiff.
+// Engine directions that would actually do something for the current
+// intent, mirroring the engine's own checks so the picker stays honest.
 function validEngineDirsFor(intent: Intent, c: ChampionInstance | null, state: GameStateView): Set<Direction> | undefined {
   if (!c) return undefined;
   if (intent.kind === 'move') {
@@ -640,7 +579,7 @@ function validEngineDirsFor(intent: Intent, c: ChampionInstance | null, state: G
         if (cell.type === 'cover') { out.add(d); break; }
         const target = state.champions.find(z => z.id === cell.id);
         if (!target) continue;
-        if (target.ownerIndex === c.ownerIndex) continue; // pass through friendlies
+        if (target.ownerIndex === c.ownerIndex) continue;
         out.add(d); break;
       }
     }
@@ -693,54 +632,56 @@ function step(x: number, y: number, d: Direction): { x: number; y: number } {
   return { x, y: y + 1 };
 }
 
-function VictoryScreen({ won, winnerName }: { won: boolean; winnerName: string }) {
-  // Pick a grammatical verb based on whether the name is a pronoun.
+function VictoryScreen({ won, neutral, winnerName, endReason, survivors, onRematch }: {
+  won: boolean;
+  neutral?: boolean;
+  winnerName: string;
+  endReason: 'killed' | 'surrendered' | null;
+  survivors: ChampionInstance[];
+  onRematch?: () => void;
+}) {
   const isPronoun = /^(you|i|we|they)$/i.test(winnerName);
-  const verb = isPronoun ? 'win' : 'wins';
-  const subtitle = won ? 'You won the match' : winnerName ? `${winnerName} ${verb} the match` : 'The match has ended';
+  const subtitle = neutral && winnerName ? `${winnerName} wins the match.`
+    : won ? 'You won the match.'
+    : winnerName ? `${winnerName} ${isPronoun ? 'win' : 'wins'} the match.`
+    : 'The match has ended.';
+  const how = endReason === 'surrendered' ? 'Ended by surrender.' : 'Every enemy champion was knocked out.';
   return (
-    <div className="h-svh w-screen relative flex items-center justify-center overflow-hidden">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8 }}
-        className="absolute inset-0"
-        style={{
-          background: won
-            ? 'radial-gradient(circle at 50% 50%, rgba(242,193,78,0.35), transparent 65%)'
-            : 'radial-gradient(circle at 50% 50%, rgba(179,0,27,0.35), transparent 65%)',
-        }}
-      />
-      {won && Array.from({ length: 14 }).map((_, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, y: 0, x: 0, rotate: 0 }}
-          animate={{ opacity: [0, 1, 0.9, 0], y: [20, -420], rotate: [0, 360] }}
-          transition={{ duration: 2.4, delay: i * 0.06, repeat: Infinity, repeatDelay: 1.2 }}
-          className="absolute w-2 h-6"
-          style={{
-            left: `${10 + (i * 73) % 80}%`,
-            bottom: '8%',
-            background: i % 2 ? '#f2c14e' : '#b3001b',
-          }}
-        />
-      ))}
-      <motion.div
-        initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-        transition={{ type: 'spring', damping: 12, stiffness: 120 }}
-        className="relative arcade-frame-gold p-8 text-center"
+    <div className="h-dvh w-screen flex items-center justify-center p-4 pt-safe pb-safe overflow-y-auto">
+      <motion.article
+        initial={{ opacity: 0, transform: 'translateY(16px)' }}
+        animate={{ opacity: 1, transform: 'translateY(0px)' }}
+        transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+        className="manila w-full max-w-md p-6 sm:p-8"
       >
-        <motion.h1
-          initial={{ letterSpacing: '0.5em', opacity: 0 }}
-          animate={{ letterSpacing: '0.06em', opacity: 1 }}
-          transition={{ duration: 0.8 }}
-          className={`font-pixel text-4xl ${won ? 'text-muwGold drop-shadow-[0_4px_0_#b3001b]' : 'text-red-400'}`}
-        >
-          {won ? 'VICTORY' : 'DEFEAT'}
-        </motion.h1>
-        <p className="mt-4 font-pixel text-[0.78rem] text-gray-200">{subtitle}</p>
-        <div className="mt-6 flex items-center justify-center gap-3">
-          <a href="/" className="pixel-btn">Menu</a>
+        <div className="mb-8 mt-2 flex justify-center">
+          <span
+            className={`stamp stamp-in whitespace-nowrap text-[clamp(1.7rem,8.5vw,2.9rem)] ${won || neutral ? 'stamp-blue' : ''}`}
+            style={{ ['--stamp-rot' as string]: '-7deg', animationDelay: '180ms' }}
+          >
+            {neutral ? 'Match over' : won ? 'Mission complete' : 'Mission failed'}
+          </span>
         </div>
-      </motion.div>
+        <p className="t-typed text-[1.05rem] font-bold">{subtitle}</p>
+        <p className="t-typed text-[0.9rem] mt-1 opacity-80">{how}</p>
+        {survivors.length > 0 && (
+          <div className="mt-5">
+            <div className="t-label mb-2">Still standing</div>
+            <ul className="flex flex-wrap gap-2">
+              {survivors.map(c => (
+                <li key={c.id} className="paper flex items-center gap-1.5 pl-1 pr-2 py-1">
+                  <img src={portraitUrl(c.name)} alt="" className="sprite w-6 h-6 object-contain" />
+                  <span className="font-ui text-[0.8rem] font-semibold">{c.name}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className="mt-7 flex flex-wrap gap-2">
+          {onRematch && <button className="btn btn-ink" onClick={onRematch}>New match</button>}
+          <a href="/" className="btn btn-paper" style={{ ['--btn-edge' as string]: 'var(--manila-ink)', ['--btn-fg' as string]: 'var(--manila-ink)' }}>Back to menu</a>
+        </div>
+      </motion.article>
     </div>
   );
 }

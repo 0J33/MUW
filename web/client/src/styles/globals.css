@@ -1,248 +1,542 @@
 @tailwind base;
 @tailwind components;
-@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────────
+   FIELD DOSSIER
+   A match is an operation run from a file on a dark desk: manila folder
+   stock, typed paper, a stencilled map board, rubber-stamp state.
+   Friendly = blue force, hostile = red force (map convention). Red is
+   also the stamp ink: it always means harm or a hostile.
+   ───────────────────────────────────────────────────────────────────── */
+
+:root {
+  --desk: #0e1113;
+  --desk-2: #171b1e;
+  --desk-3: #20262a;
+  --desk-line: #2b3236;
+
+  --manila: #d4a955;
+  --manila-deep: #b48a3c;
+  --manila-ink: #3a2a10;
+
+  --paper: #e9e4d6;
+  --paper-2: #ddd6c4;
+  --paper-line: #c4bba5;
+
+  --ink: #1c1d20;
+  --ink-2: #4a4840;
+  --ink-3: #625e53;
+
+  --chalk: #e8e4d8;
+  --chalk-2: #a39f92;
+  --chalk-3: #7d796e;
+
+  --map: #d7dbc9;
+  --map-line: #a9b19c;
+  --map-strong: #7e8a73;
+
+  --friend: #2b59c3;
+  --foe: #c0342b;
+  --heal: #2c7a4b;
+  --cc: #6a44ae;
+  --gold: #e0ac2e;
+
+  --f-stencil: 'Big Shoulders Stencil Display', Impact, sans-serif;
+  --f-type: 'Courier Prime', 'Courier New', monospace;
+  --f-ui: 'Archivo', system-ui, sans-serif;
+
+  /* Motion tokens (Emil Kowalski's curves). */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* Paper is lifted off the desk: one soft contact shadow + one ambient. */
+  --lift-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+  --lift-2: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 40px -14px rgba(0, 0, 0, 0.75);
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
 
 html, body, #root { height: 100%; width: 100%; }
-/* Root font-size drives every rem-based size in the app. Clamped so micro
-   UI labels never drop below ~7px on a phone yet scale up cleanly on a 4K
-   monitor. All text-[Xpx] usages in components were replaced with rem so
-   they ride this scale. */
+
 html {
-  font-size: clamp(13px, 0.45vw + 11px, 18px);
+  font-size: 16px;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  background: var(--desk);
+  color-scheme: dark;
 }
+
 body {
-  font-family: 'VT323', 'Consolas', monospace;
-  font-size: 1.05rem;
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--chalk);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  /* The desk: dark blotter with one pool of lamp light. */
   background:
-    radial-gradient(1400px 900px at 50% -10%, rgba(179, 0, 27, 0.35), transparent 55%),
-    radial-gradient(900px 600px at 10% 100%, rgba(242, 193, 78, 0.12), transparent 60%),
-    #0a0d13;
-  background-attachment: fixed;
-  image-rendering: pixelated;
-  -webkit-font-smoothing: none;
-  font-smoothing: none;
+    radial-gradient(1200px 800px at 50% 0%, rgba(232, 228, 216, 0.06), transparent 60%),
+    var(--desk);
 }
 
-/* Pixel art: never smooth when scaling assets */
-img, .pixelart {
+::selection { background: var(--manila); color: var(--manila-ink); }
+
+/* Sprites are the only raster content and must stay crisp. */
+.sprite {
   image-rendering: pixelated;
-  image-rendering: -moz-crisp-edges;
   image-rendering: crisp-edges;
+  -webkit-user-drag: none;
+  user-select: none;
 }
 
-/* Fonts. Press Start 2P for UI chrome (chunky pixel), VT323 for body text
-   (retro terminal). No non-pixel fonts anywhere in the app. */
-.font-pixel { font-family: 'Press Start 2P', monospace; letter-spacing: 0.02em; line-height: 1.35; }
-.font-vt    { font-family: 'VT323', monospace; letter-spacing: 0.03em; }
-.font-comic { font-family: 'Press Start 2P', monospace; letter-spacing: 0.04em; }
+input, textarea, select { font-size: 16px; }
 
-/* Arcade-style chunky border. Use around panels / buttons for a consistent look. */
-.arcade-frame {
-  border: 2px solid #1b2430;
-  box-shadow:
-    inset 0 0 0 2px #0a0d13,
-    0 0 0 2px #2e3b4a,
-    0 0 0 4px #0a0d13;
-  background: linear-gradient(180deg, #1a2130, #10141c);
+button, a, [role="button"], label {
+  touch-action: manipulation;
 }
-.arcade-frame-gold {
-  border: 2px solid #f2c14e;
-  box-shadow:
-    inset 0 0 0 2px #0a0d13,
-    0 0 0 2px #b3001b,
-    0 0 0 4px #0a0d13;
-  background: linear-gradient(180deg, #2a1620, #150a10);
+button, [role="button"] {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
-/* Picked-champion frame — bright gold outer halo so it's unmistakable in
-   the roster grid. Stacks correctly over the base arcade-frame box-shadow. */
-.arcade-frame-picked {
-  border-color: #f2c14e !important;
-  box-shadow:
-    inset 0 0 0 2px #0a0d13,
-    0 0 0 2px #f2c14e,
-    0 0 0 5px #0a0d13,
-    0 0 12px rgba(242, 193, 78, 0.55) !important;
-  background: linear-gradient(180deg, #2a2010, #15110a) !important;
-}
-.arcade-frame-leader {
-  border-color: #f2c14e !important;
-  box-shadow:
-    inset 0 0 0 2px #0a0d13,
-    0 0 0 2px #b3001b,
-    0 0 0 5px #f2c14e,
-    0 0 16px rgba(242, 193, 78, 0.7) !important;
-  background: linear-gradient(180deg, #2a1620, #150a10) !important;
+:focus-visible {
+  outline: 2px solid var(--manila);
+  outline-offset: 2px;
 }
 
-/* All click sounds — every .pixel-btn click plays the select sfx. We bind via
-   a global listener in main.tsx rather than wrapping every component. */
+/* Scrollbars ride the palette. */
+* { scrollbar-width: thin; scrollbar-color: var(--desk-line) transparent; }
+.on-paper, .on-paper * { scrollbar-color: var(--paper-line) transparent; }
 
-/* Buttons — chunky, flat, with a 3px solid edge like old arcade UI. */
-.pixel-btn {
-  position: relative;
-  font-family: 'Press Start 2P', monospace;
-  font-size: 11px;
-  letter-spacing: 0.05em;
-  padding: 10px 16px;
-  border: 0;
-  color: #fff;
-  background: #b3001b;
-  box-shadow:
-    0 3px 0 0 #6a0010,
-    inset 0 -2px 0 rgba(0,0,0,0.25),
-    inset 0 2px 0 rgba(255,255,255,0.15);
-  transition: transform 70ms, box-shadow 70ms;
-  cursor: pointer;
+/* ─── Type roles ────────────────────────────────────────────────────── */
+.t-stencil {
+  font-family: var(--f-stencil);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 0.92;
   text-transform: uppercase;
 }
-.pixel-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 0 #6a0010, inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.2); }
-.pixel-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 0 #6a0010, inset 0 -2px 0 rgba(0,0,0,0.25); }
-.pixel-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-.pixel-btn-gold { background: #f2c14e; color: #0a0d13; box-shadow: 0 3px 0 0 #8a6a10, inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.35); }
-.pixel-btn-gold:hover:not(:disabled) { box-shadow: 0 4px 0 0 #8a6a10, inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.4); }
-.pixel-btn-gold:active:not(:disabled) { box-shadow: 0 1px 0 0 #8a6a10, inset 0 -2px 0 rgba(0,0,0,0.2); }
-
-.pixel-btn-steel { background: #2e3b4a; box-shadow: 0 3px 0 0 #131a24, inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.1); }
-.pixel-btn-steel:hover:not(:disabled) { box-shadow: 0 4px 0 0 #131a24, inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.15); }
-.pixel-btn-steel:active:not(:disabled) { box-shadow: 0 1px 0 0 #131a24, inset 0 -2px 0 rgba(0,0,0,0.25); }
-
-.pixel-btn-emerald { background: #0f766e; box-shadow: 0 3px 0 0 #064e47, inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.15); }
-.pixel-btn-emerald:hover:not(:disabled) { box-shadow: 0 4px 0 0 #064e47, inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.2); }
-
-.pixel-btn-indigo { background: #4338ca; box-shadow: 0 3px 0 0 #2a2299, inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.15); }
-.pixel-btn-indigo:hover:not(:disabled) { box-shadow: 0 4px 0 0 #2a2299, inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 2px 0 rgba(255,255,255,0.2); }
-
-.hp-bar-fill {
-  background: linear-gradient(180deg, #ff5e5e 0%, #ff3b3b 50%, #b3001b 100%);
-  box-shadow: inset 0 -2px 0 rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.3);
+.t-typed {
+  font-family: var(--f-type);
+  letter-spacing: 0;
+}
+.t-label {
+  font-family: var(--f-ui);
+  font-stretch: 75%;
+  font-weight: 650;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.t-num {
+  font-family: var(--f-stencil);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
-/* Board cells — chunky borders, no rounding, pixel-style portraits */
-.cell {
-  aspect-ratio: 1 / 1;
-  background: #10141c;
-  border: 2px solid #2e3b4a;
-  box-shadow: inset 0 0 0 2px #0a0d13;
+/* ─── Surfaces ──────────────────────────────────────────────────────── */
+/* Paper fibre: a faint fractal-noise tile, multiplied into paper and
+   manila so they read as stock, not as flat fills. */
+.paper, .manila, .mapsheet {
   position: relative;
+  isolation: isolate;
+}
+.paper::after, .manila::after, .mapsheet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.paper {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 3px;
+  box-shadow: var(--lift-1);
+}
+.manila {
+  background: var(--manila);
+  color: var(--manila-ink);
+  border-radius: 4px;
+  box-shadow: var(--lift-2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.mapsheet {
+  background: var(--map);
+  color: var(--ink);
+  border-radius: 2px;
+  box-shadow: var(--lift-2);
+}
+/* Raised panel on the desk itself (not paper): for chrome that is not a
+   document, like the top bar and the action tray. */
+.plate {
+  background: var(--desk-2);
+  border: 1px solid var(--desk-line);
+  border-radius: 6px;
+}
+
+/* A ruled line, like a typed form. */
+.rule { border-top: 1px dashed var(--paper-line); }
+.rule-desk { border-top: 1px solid var(--desk-line); }
+
+/* Folder tab: sits on the top edge of a manila or paper surface. */
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem 0.3rem;
+  border-radius: 4px 4px 0 0;
+  background: var(--manila);
+  color: var(--manila-ink);
+}
+
+/* ─── Buttons ───────────────────────────────────────────────────────── */
+.btn {
+  --btn-bg: var(--desk-3);
+  --btn-fg: var(--chalk);
+  --btn-edge: var(--desk-line);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--btn-edge);
+  border-radius: 4px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--f-ui);
+  font-stretch: 80%;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.38; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) { border-color: var(--chalk-3); }
+  .btn-primary:hover:not(:disabled) { background: #dfb664; border-color: #dfb664; }
+  .btn-danger:hover:not(:disabled) { background: #d23c32; }
+}
+.btn-primary { --btn-bg: var(--manila); --btn-fg: var(--manila-ink); --btn-edge: var(--manila); }
+.btn-ink { --btn-bg: var(--ink); --btn-fg: var(--paper); --btn-edge: var(--ink); }
+.btn-ghost { --btn-bg: transparent; --btn-fg: var(--chalk); --btn-edge: var(--desk-line); }
+.btn-danger { --btn-bg: var(--foe); --btn-fg: #fff; --btn-edge: var(--foe); }
+.btn-paper { --btn-bg: transparent; --btn-fg: var(--ink); --btn-edge: var(--paper-line); }
+@media (hover: hover) and (pointer: fine) {
+  .btn-paper:hover:not(:disabled) { border-color: var(--ink-2); }
+}
+.btn-sm { min-height: 36px; padding: 0 0.75rem; font-size: 0.75rem; }
+.btn-icon { width: 44px; padding: 0; }
+
+kbd {
+  font-family: var(--f-type);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 0 0.3em;
+  border-radius: 2px;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+  line-height: 1.3;
+}
+/* Shortcut hints only where a keyboard is the likely input. */
+@media (pointer: coarse), (max-width: 1023px) { kbd { display: none; } }
+
+/* Text input typed onto a form line. */
+.field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-bottom: 1.5px solid var(--manila-ink);
+  background: transparent;
+  color: var(--manila-ink);
+  font-family: var(--f-type);
+  font-weight: 700;
+  font-size: 1.125rem;
+  border-radius: 0;
+}
+.field::placeholder { color: rgba(58, 42, 16, 0.55); }
+.field:focus { outline: none; border-bottom-color: var(--foe); }
+.field:focus-visible { outline: none; }
+
+/* ─── Rubber stamp ──────────────────────────────────────────────────── */
+.stamp {
+  display: inline-block;
+  padding: 0.15em 0.5em 0.1em;
+  border: 2.5px solid currentColor;
+  border-radius: 3px;
+  font-family: var(--f-stencil);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--foe);
+  transform: rotate(var(--stamp-rot, -6deg));
+}
+.stamp-blue { color: var(--friend); }
+.stamp-ink { color: var(--ink); }
+
+/* One-shot stamp slam: used for K.O., the hotseat handoff, and the
+   verdict. Rare moments, so they get a little weight. */
+@keyframes stampIn {
+  0%   { opacity: 0; transform: scale(1.35) rotate(var(--stamp-rot, -6deg)); }
+  60%  { opacity: 1; transform: scale(0.97) rotate(var(--stamp-rot, -6deg)); }
+  100% { opacity: 1; transform: scale(1) rotate(var(--stamp-rot, -6deg)); }
+}
+.stamp-in { animation: stampIn 260ms var(--ease-out) both; }
+
+/* ─── Board ─────────────────────────────────────────────────────────── */
+.map-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+}
+.map-cell {
+  position: relative;
+  border-right: 1px solid var(--map-line);
+  border-bottom: 1px solid var(--map-line);
+  background-image:
+    linear-gradient(to right, rgba(126, 138, 115, 0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(126, 138, 115, 0.18) 1px, transparent 1px);
+  background-size: 25% 25%;
+}
+.map-cell[data-col="4"] { border-right: 0; }
+.map-cell[data-row="4"] { border-bottom: 0; }
+.map-cell[data-target="true"] { cursor: crosshair; }
+.map-cell[data-target="true"]::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border: 2px dashed var(--foe);
+  border-radius: 2px;
+  animation: targetIn 160ms var(--ease-out) both;
+}
+@keyframes targetIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+@media (hover: hover) and (pointer: fine) {
+  .map-cell[data-target="true"]:hover::before { background: rgba(192, 52, 43, 0.12); }
+}
+
+/* Units are absolutely placed and travel by transform, so a move reads
+   as the chit sliding across the map, and a second move mid-slide simply
+   retargets (CSS transitions are interruptible). */
+.unit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 20%;
+  height: 20%;
+  padding: 0.6%;
+  transition: transform 240ms var(--ease-in-out);
+  will-change: transform;
+}
+.chit {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 4px 10px -4px rgba(0, 0, 0, 0.5);
+  border: 2px solid var(--side, var(--ink));
   overflow: hidden;
   cursor: pointer;
+  transition: box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
 }
-.cell.active-turn {
-  border-color: #f2c14e;
-  box-shadow: inset 0 0 0 2px #0a0d13, 0 0 14px rgba(242,193,78,0.55);
-  animation: cellPulse 1.6s ease-in-out infinite;
+.chit[data-side="friend"] { --side: var(--friend); }
+.chit[data-side="foe"] { --side: var(--foe); }
+.chit[data-active="true"] {
+  box-shadow: 0 0 0 3px var(--manila), 0 10px 20px -6px rgba(0, 0, 0, 0.6);
+  transform: translateY(-3%);
 }
-@keyframes cellPulse {
-  0%, 100% { box-shadow: inset 0 0 0 2px #0a0d13, 0 0 10px rgba(242,193,78,0.45); }
-  50%      { box-shadow: inset 0 0 0 2px #0a0d13, 0 0 18px rgba(242,193,78,0.75); }
+.chit-photo {
+  position: absolute;
+  inset: 13% 6% 20%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+.chit-photo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.chit-band {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 14%;
+  min-height: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 5%;
+  background: var(--side, var(--ink));
+  color: #fff;
+}
+.chit-hp {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: 6%;
+  height: 9%;
+  min-height: 5px;
+  border-radius: 1px;
+  background: rgba(28, 29, 32, 0.18);
+  overflow: hidden;
+}
+.chit-hp > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: var(--ink);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-out);
+}
+.chit-hp[data-low="true"] > i { background: var(--foe); }
 
-/* Per-event animation overlays. The Match view stamps these on a wrapper
-   above a cell to play once and remove. */
-.fx-overlay {
+/* Hit: a short shake on the chit. One-shot, re-keyed per hit. */
+@keyframes hitShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5%); }
+  50% { transform: translateX(4%); }
+  75% { transform: translateX(-2%); }
+}
+.unit-hit .chit { animation: hitShake 260ms var(--ease-out); }
+@keyframes flashOut { from { opacity: 0.85; } to { opacity: 0; } }
+.fx-wash {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 5;
-}
-.fx-damage {
-  background: radial-gradient(circle at 50% 50%, rgba(255,80,80,0.55), transparent 65%);
-  animation: fxDamage 0.7s ease-out forwards;
-}
-.fx-heal {
-  background: radial-gradient(circle at 50% 50%, rgba(80,255,160,0.5), transparent 65%);
-  animation: fxHeal 0.9s ease-out forwards;
-}
-.fx-cc {
-  background: radial-gradient(circle at 50% 50%, rgba(150,120,255,0.45), transparent 65%);
-  border: 2px solid rgba(150,120,255,0.85);
-  animation: fxCc 0.9s ease-out forwards;
-}
-.fx-shake {
-  animation: fxShake 0.4s ease-in-out;
-}
-@keyframes fxDamage {
-  0%   { opacity: 0; transform: scale(0.6); }
-  30%  { opacity: 1; transform: scale(1.1); }
-  100% { opacity: 0; transform: scale(1.4); }
-}
-@keyframes fxHeal {
-  0%   { opacity: 0; transform: scale(0.7) translateY(8px); }
-  40%  { opacity: 1; transform: scale(1.1) translateY(-4px); }
-  100% { opacity: 0; transform: scale(1.2) translateY(-16px); }
-}
-@keyframes fxCc {
-  0%   { opacity: 0; transform: scale(0.5) rotate(-15deg); }
-  30%  { opacity: 1; transform: scale(1.1) rotate(0deg); }
-  100% { opacity: 0; transform: scale(1.3) rotate(15deg); }
-}
-@keyframes fxShake {
-  0%, 100% { transform: translate(0, 0); }
-  20% { transform: translate(-3px, 1px); }
-  40% { transform: translate(3px, -2px); }
-  60% { transform: translate(-2px, 2px); }
-  80% { transform: translate(2px, -1px); }
-}
-.cell.valid-target {
-  border-color: #b3001b;
-  box-shadow: inset 0 0 0 2px #0a0d13, 0 0 14px rgba(179,0,27,0.65);
-  cursor: crosshair;
-}
-.cell.cover {
-  background:
-    repeating-linear-gradient(45deg, #2e3b4a 0, #2e3b4a 4px, #1b2430 4px, #1b2430 8px);
+  border-radius: 4px;
+  animation: flashOut 420ms var(--ease-out) forwards;
 }
 
-/* Thin scrollbar in panels so it's barely visible */
-.thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
-.thin-scroll::-webkit-scrollbar-thumb { background: #2e3b4a; }
-.thin-scroll::-webkit-scrollbar-track { background: transparent; }
-
-kbd {
-  font-family: 'Press Start 2P', monospace;
-  font-size: 9px;
-  background: #10141c;
-  border: 1px solid #2e3b4a;
-  box-shadow: inset 0 -1px 0 #0a0d13;
-  padding: 2px 4px;
-  color: #f2c14e;
+/* Floating numbers rise and fade; they never block input. */
+@keyframes floatUp {
+  0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.9); }
+  15%  { opacity: 1; transform: translate(-50%, -60%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -160%) scale(1); }
+}
+.floater {
+  position: absolute;
+  pointer-events: none;
+  z-index: 20;
+  animation: floatUp 820ms var(--ease-out) forwards;
+  font-family: var(--f-stencil);
+  font-weight: 900;
+  font-size: clamp(1.1rem, 3.2vmin, 1.9rem);
+  line-height: 1;
+  -webkit-text-stroke: 4px var(--paper);
+  paint-order: stroke fill;
 }
 
-/* Direction picker — floating arrow buttons that ring the active champion
-   while a move/attack/directional intent is queued. Click for mouse-only
-   players; keyboard arrows still work for everyone else. */
+/* Direction picker: four arrow tabs around the active chit. */
 .dir-btn {
-  width: clamp(28px, 4vw, 44px);
-  height: clamp(28px, 4vw, 44px);
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(12px, 1.4vw, 18px);
-  color: #0a0d13;
-  background: #f2c14e;
-  border: 0;
-  box-shadow: 0 3px 0 0 #8a6a10, inset 0 -2px 0 rgba(0,0,0,0.2), inset 0 2px 0 rgba(255,255,255,0.35);
-  cursor: pointer;
+  position: absolute;
+  z-index: 30;
+  width: clamp(40px, 9%, 52px);
+  aspect-ratio: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 70ms;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  transition: transform 120ms var(--ease-out), background-color 150ms ease;
+  animation: dirIn 160ms var(--ease-out) both;
 }
-.dir-btn:hover { transform: translate(-50%, -52%); filter: brightness(1.1); }
-.dir-btn:active { transform: translate(-50%, -48%); }
-
+.dir-btn:active { transform: translate(-50%, -50%) scale(0.92); }
+@media (hover: hover) and (pointer: fine) { .dir-btn:hover { background: var(--foe); } }
 .dir-cancel {
-  width: clamp(20px, 2.6vw, 28px);
-  height: clamp(20px, 2.6vw, 28px);
-  font-family: 'Press Start 2P', monospace;
-  font-size: clamp(10px, 1.2vw, 14px);
-  background: #5a0a0a;
-  color: #fff;
-  border: 0;
-  box-shadow: 0 2px 0 0 #2a0505, inset 0 -1px 0 rgba(0,0,0,0.25);
-  cursor: pointer;
+  width: clamp(28px, 6%, 36px);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+@media (hover: hover) and (pointer: fine) { .dir-cancel:hover { background: var(--paper-2); } }
+@keyframes dirIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ─── Turn order: one ruled line of stations ────────────────────────── */
+.stations { position: relative; }
+.stations::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 16px;
+  bottom: 16px;
+  width: 2px;
+  background: var(--desk-line);
+}
+.station-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--side, var(--chalk-3));
+  background: var(--desk);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  position: relative;
+  transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
 }
-.dir-cancel:hover { filter: brightness(1.2); }
+.station-dot[data-now="true"] { transform: scale(1.12); box-shadow: 0 0 0 3px var(--manila); background: var(--paper); }
+
+/* ─── Sheets ────────────────────────────────────────────────────────── */
+.sheet-scroll { overflow-y: auto; overscroll-behavior: contain; }
+.pb-safe { padding-bottom: max(0.75rem, var(--safe-b)); }
+.pt-safe { padding-top: max(0.5rem, var(--safe-t)); }
+.px-safe { padding-left: max(0.75rem, var(--safe-l)); padding-right: max(0.75rem, var(--safe-r)); }
+
+/* ─── Reduced motion: keep fades, drop travel and shake ─────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .unit { transition: none; }
+  .unit-hit .chit { animation: none; }
+  .chit[data-active="true"] { transform: none; }
+  .floater { animation-name: fadeOnly; }
+  .stamp-in { animation: fadeIn 160ms ease both; }
+  .dir-btn { animation: fadeIn 120ms ease both; }
+  .map-cell[data-target="true"]::before { animation: fadeIn 120ms ease both; }
+  .station-dot { transition: none; }
+  .btn:active:not(:disabled) { transform: none; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeOnly {
+  0% { opacity: 0; transform: translate(-50%, -60%); }
+  15% { opacity: 1; transform: translate(-50%, -60%); }
+  100% { opacity: 0; transform: translate(-50%, -60%); }
+}
+
+/* A queued intent (Move, Attack, an aimed ability) stays visibly armed. */
+.btn[data-pressed="true"] {
+  --btn-bg: var(--paper);
+  --btn-fg: var(--ink);
+  --btn-edge: var(--manila);
+  box-shadow: 0 0 0 2px var(--manila);
+}
+
+/* Utilities last, so a utility class on an element beats a component class. */
+@tailwind utilities;

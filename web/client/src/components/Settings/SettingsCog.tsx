@@ -4,6 +4,7 @@ import {
   setMuted, setVolume, setMusicVolume,
 } from '../../hooks/useSfx.js';
 import { GearIcon } from '../icons/Icons.js';
+import { Sheet } from '../ui/Sheet.js';
 
 export function SettingsCog() {
   const [open, setOpen] = useState(false);
@@ -18,59 +19,42 @@ export function SettingsCog() {
   return (
     <>
       <button
-        aria-label="Settings"
-        className="w-10 h-10 arcade-frame flex items-center justify-center hover:brightness-125 transition text-muwGold"
+        aria-label="Sound settings"
+        className="btn btn-ghost btn-icon shrink-0"
         onClick={() => { setOpen(true); }}
-        title="Settings"
+        title="Sound settings"
       >
         <GearIcon size={18} />
       </button>
-      {open && (
-        <div className="fixed inset-0 z-40 bg-black/80 flex items-center justify-center p-4" onClick={() => { setOpen(false); }}>
-          <div className="arcade-frame p-6 w-full max-w-sm" onClick={(e) => { e.stopPropagation(); }}>
-            <h2 className="font-pixel text-lg text-muwGold mb-4">Settings</h2>
-            <div className="space-y-4">
-              <label className="flex items-center justify-between">
-                <span className="font-pixel text-xs">Mute everything</span>
-                <input type="checkbox" checked={muted} onChange={(e) => { setMute(e.target.checked); }} className="w-5 h-5 accent-muwGold" />
-              </label>
-
-              <label className="block">
-                <div className="flex justify-between font-pixel text-[0.78rem] mb-1">
-                  <span>Sound effects</span>
-                  <span>{Math.round(volume * 100)} percent</span>
-                </div>
-                <input
-                  type="range" min={0} max={1} step={0.05}
-                  value={volume}
-                  disabled={muted}
-                  onChange={(e) => { setVol(Number(e.target.value)); }}
-                  className="w-full accent-muwGold"
-                />
-              </label>
-
-              <label className="block">
-                <div className="flex justify-between font-pixel text-[0.78rem] mb-1">
-                  <span>Music</span>
-                  <span>{Math.round(musicVol * 100)} percent</span>
-                </div>
-                <input
-                  type="range" min={0} max={1} step={0.05}
-                  value={musicVol}
-                  disabled={muted}
-                  onChange={(e) => { setMusicVol(Number(e.target.value)); }}
-                  className="w-full accent-muwGold"
-                />
-              </label>
-
-              <p className="font-pixel text-[0.62rem] text-gray-400">Saved locally · persists across sessions</p>
-            </div>
-            <div className="mt-6 flex justify-end">
-              <button className="pixel-btn" onClick={() => { setOpen(false); }}>Close</button>
-            </div>
-          </div>
+      <Sheet open={open} onClose={() => { setOpen(false); }} title="Sound">
+        <div className="paper on-paper p-4 space-y-5 mb-2">
+          <label className="flex items-center justify-between gap-4 min-h-[44px] cursor-pointer">
+            <span className="font-ui font-bold">Mute everything</span>
+            <input type="checkbox" checked={muted} onChange={(e) => { setMute(e.target.checked); }} className="w-5 h-5 accent-[#1c1d20]" />
+          </label>
+          <Slider label="Sound effects" value={volume} disabled={muted} onChange={setVol} />
+          <Slider label="Music" value={musicVol} disabled={muted} onChange={setMusicVol} />
+          <p className="t-typed text-[0.8rem] text-ink-3">Saved on this device.</p>
         </div>
-      )}
+      </Sheet>
     </>
+  );
+}
+
+function Slider({ label, value, disabled, onChange }: { label: string; value: number; disabled: boolean; onChange: (v: number) => void }) {
+  return (
+    <label className={`block ${disabled ? 'opacity-50' : ''}`}>
+      <div className="flex justify-between items-baseline">
+        <span className="font-ui font-bold">{label}</span>
+        <span className="t-typed font-bold">{Math.round(value * 100)}%</span>
+      </div>
+      <input
+        type="range" min={0} max={1} step={0.05}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => { onChange(Number(e.target.value)); }}
+        className="w-full mt-2 accent-[#1c1d20] h-6"
+      />
+    </label>
   );
 }

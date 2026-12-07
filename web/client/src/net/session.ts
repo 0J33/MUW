@@ -28,8 +28,18 @@ export function setUsername(name: string): void {
   localStorage.setItem(USERNAME_KEY, name.trim().slice(0, 24));
 }
 
-export async function fetchMe(): Promise<Me> {
-  const res = await fetch(api('/api/me'), { credentials: 'include' });
+// Fails fast: a down API behind Cloudflare answers 530 without CORS
+// headers, which the browser reports as a network TypeError; a dead origin
+// can also just hang, so we cap the wait.
+export async function fetchMe(timeoutMs = 8000): Promise<Me> {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => { ctrl.abort(); }, timeoutMs);
+  let res: Response;
+  try {
+    res = await fetch(api('/api/me'), { credentials: 'include', signal: ctrl.signal });
+  } finally {
+    clearTimeout(t);
+  }
   if (!res.ok) throw new Error('session fetch failed');
   const data = await res.json() as { userId: string };
   return { userId: data.userId, username: getUsername() || 'Guest' };

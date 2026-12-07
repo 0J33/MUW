@@ -15,7 +15,7 @@ createRoot(container).render(
   </React.StrictMode>,
 );
 
-// Global UI click sound — every chunky pixel button plays the select sfx,
+// Global UI click sound — every .btn action button plays the select sfx,
 // and any unstyled click on a regular button or anchor in the chrome plays
 // a softer hover sfx. Cheap centralized binding, no per-component wiring.
 if (typeof document !== 'undefined') {
@@ -24,7 +24,7 @@ if (typeof document !== 'undefined') {
     if (!target) return;
     const btn = target.closest('button, a');
     if (!btn) return;
-    if (btn.classList.contains('pixel-btn') || btn.classList.contains('dir-btn') || btn.classList.contains('dir-cancel')) {
+    if (btn.classList.contains('btn') || btn.classList.contains('dir-btn') || btn.classList.contains('dir-cancel')) {
       playSfx('click');
     } else {
       playSfx('ui');

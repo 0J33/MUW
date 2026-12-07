@@ -6,26 +6,29 @@ export function ChatBox({ messages, onSend }: { messages: ChatMessage[]; onSend:
   const scrollRef = useRef<HTMLDivElement>(null);
   useEffect(() => { scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight }); }, [messages.length]);
   return (
-    <div className="arcade-frame p-3 flex flex-col h-48 md:h-64">
-      <div className="font-pixel text-[0.7rem] text-muwGold mb-1">Chat</div>
-      <div ref={scrollRef} className="flex-1 overflow-y-auto thin-scroll font-vt text-sm space-y-0.5 pr-2">
+    <section className="paper on-paper p-3 flex flex-col h-56 lg:h-full lg:min-h-[16rem]">
+      <h2 className="t-label text-ink-3 mb-1">Wire</h2>
+      <div ref={scrollRef} className="flex-1 overflow-y-auto sheet-scroll t-typed text-[0.85rem] space-y-1 pr-1">
+        {messages.length === 0 && <p className="text-ink-3">No messages yet.</p>}
         {messages.map(m => (
-          <div key={m.id}><span className="font-pixel text-[0.7rem] text-muwGold">{m.username}:</span> {m.text}</div>
+          <p key={m.id}><span className="font-bold">{m.username}:</span> {m.text}</p>
         ))}
       </div>
       <form
-        className="mt-2 flex gap-2"
+        className="mt-2 flex gap-2 items-end"
         onSubmit={(e) => { e.preventDefault(); if (text.trim()) { onSend(text.trim()); setText(''); } }}
       >
         <input
-          className="flex-1 bg-black/60 border-2 border-muwSteelLight px-2 py-1 font-vt text-sm focus:outline-none focus:border-muwGold"
+          className="field !text-[16px] !text-ink !border-ink"
           value={text}
           onChange={(e) => { setText(e.target.value); }}
           maxLength={500}
           placeholder="Say something"
+          enterKeyHint="send"
+          aria-label="Chat message"
         />
-        <button className="pixel-btn">Send</button>
+        <button className="btn btn-ink btn-sm shrink-0">Send</button>
       </form>
-    </div>
+    </section>
   );
 }

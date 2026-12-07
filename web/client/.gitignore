@@ -1,0 +1,4 @@
+# Local design-tool state and build cache
+.impeccable/questions/
+.impeccable/review/
+tsconfig.tsbuildinfo

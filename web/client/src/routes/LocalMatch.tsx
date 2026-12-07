@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   applyAttack, applyCastAbility, applyEndTurn, applyLeaderAbility, applyMove, applySurrender,
   createGame, parseAbilities, parseChampions, TEAM_SIZE,
@@ -7,6 +8,7 @@ import {
   currentChampion,
 } from '@muw/shared';
 import { TeamSelect } from '../components/TeamSelect/TeamSelect.js';
+import { DraftLayout } from '../components/TeamSelect/DraftLayout.js';
 import { MatchView } from '../components/Match/MatchView.js';
 
 // Two teams, shared device. Between turns we show a "pass to next player"
@@ -15,6 +17,7 @@ import { MatchView } from '../components/Match/MatchView.js';
 type Phase = 'setup0' | 'setup1' | 'match';
 
 export function LocalMatch() {
+  const navigate = useNavigate();
   const [phase, setPhase] = useState<Phase>('setup0');
   const [picks, setPicks] = useState<[string[], string[]]>([[], []]);
   const [leaders, setLeaders] = useState<[string | null, string | null]>([null, null]);
@@ -108,51 +111,98 @@ export function LocalMatch() {
   const viewerUserId = state ? (currentChampion(state)?.ownerIndex === 0 ? 'local0' : 'local1') : 'local0';
 
   if (phase !== 'match') {
+    const who = activeSeat === 0 ? 'Player 1' : 'Player 2';
+    const ready = mySeatPicks.length === TEAM_SIZE && !!mySeatLeader;
+    const status = mySeatPicks.length < TEAM_SIZE ? `${who}: pick ${TEAM_SIZE - mySeatPicks.length} more.`
+      : !mySeatLeader ? `${who}: tap a squad member again to make them leader.`
+      : phase === 'setup0' ? 'Squad ready. Hand the device to Player 2.' : 'Both squads ready.';
     return (
-      <div className="h-screen w-screen flex flex-col p-4 gap-3 overflow-hidden">
-        <header className="flex items-center justify-between">
-          <h1 className="font-pixel text-base text-muwGold">Hotseat · {activeSeat === 0 ? 'Player 1' : 'Player 2'} Picks</h1>
-          <Link to="/" className="pixel-btn pixel-btn-steel">Back to Menu</Link>
-        </header>
-        <div className="flex-1 min-h-0 overflow-y-auto thin-scroll pr-2">
-          <TeamSelect
-            myPicks={mySeatPicks}
-            myLeader={mySeatLeader}
-            opponentPicks={picks[activeSeat === 0 ? 1 : 0]}
-            locked={false}
-            onPick={onPick}
-            onUnpick={onUnpick}
-            onSetLeader={onSetLeader}
-          />
-        </div>
-        <div className="flex gap-3">
-          {phase === 'setup0' && (
-            <button className="pixel-btn pixel-btn-gold" disabled={mySeatPicks.length !== TEAM_SIZE || !mySeatLeader} onClick={() => { setPhase('setup1'); }}>
-              Pass to Player 2
-            </button>
-          )}
-          {phase === 'setup1' && (
-            <button className="pixel-btn pixel-btn-gold" disabled={mySeatPicks.length !== TEAM_SIZE || !mySeatLeader} onClick={startMatch}>
-              Start Match
-            </button>
-          )}
-        </div>
-      </div>
+      <DraftLayout
+        title={`Hotseat · ${who}`}
+        subtitle={activeSeat === 0 ? 'Draft your squad, then pass the device.' : "Player 1's picks are marked Taken."}
+        accent={activeSeat === 0 ? 'friend' : 'foe'}
+        onBack={() => { if (phase === 'setup1') setPhase('setup0'); else navigate('/'); }}
+        backLabel={phase === 'setup1' ? 'Player 1' : 'Menu'}
+        picks={mySeatPicks}
+        leader={mySeatLeader}
+        status={status}
+        action={phase === 'setup0' ? (
+          <button className="btn btn-primary" disabled={!ready} onClick={() => { setPhase('setup1'); }}>
+            Pass to Player 2
+          </button>
+        ) : (
+          <button className="btn btn-primary" disabled={!ready} onClick={startMatch}>
+            Start match
+          </button>
+        )}
+      >
+        <TeamSelect
+          key={activeSeat}
+          myPicks={mySeatPicks}
+          myLeader={mySeatLeader}
+          opponentPicks={picks[activeSeat === 0 ? 1 : 0]}
+          locked={false}
+          onPick={onPick}
+          onUnpick={onUnpick}
+          onSetLeader={onSetLeader}
+        />
+      </DraftLayout>
     );
   }
 
+  const nextName = viewerUserId === 'local0' ? 'Player 1' : 'Player 2';
   return (
     <div className="relative">
-      {view && <MatchView state={view} viewerUserId={viewerUserId} actions={actions} />}
-      {showPass && view && view.phase === 'active' && (
-        <div className="fixed inset-0 bg-black/95 z-50 flex items-center justify-center text-center">
-          <div className="arcade-frame-gold p-8 space-y-3">
-            <h2 className="font-pixel text-2xl text-muwGold">Pass The Device</h2>
-            <p className="font-pixel text-[0.78rem] text-gray-300">{viewerUserId === 'local0' ? 'Player 1' : 'Player 2'}&apos;s Turn</p>
-            <button className="pixel-btn mt-4" onClick={() => { setShowPass(false); }}>Continue</button>
-          </div>
-        </div>
+      {view && (
+        <MatchView
+          state={view}
+          viewerUserId={viewerUserId}
+          actions={actions}
+          modeLabel="Hotseat"
+          neutralVerdict
+          selfLabel={viewerUserId === 'local0' ? 'Player 1' : 'Player 2'}
+          onRematch={() => { setState(null); setPicks([[], []]); setLeaders([null, null]); setPhase('setup0'); }}
+        />
       )}
+      <AnimatePresence>
+        {showPass && view && view.phase === 'active' && (
+          <motion.div
+            key="pass"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ background: 'var(--desk)' }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Pass the device to ${nextName}`}
+          >
+            <motion.div
+              className="manila w-full max-w-sm p-6 sm:p-8 text-center"
+              initial={{ transform: 'translateY(12px)' }}
+              animate={{ transform: 'translateY(0px)' }}
+              exit={{ transform: 'translateY(-8px)' }}
+              transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+            >
+              <div className="mb-6 mt-2">
+                <span
+                  key={nextName}
+                  className={`stamp stamp-in text-[2.4rem] ${viewerUserId === 'local0' ? 'stamp-blue' : ''}`}
+                  style={{ ['--stamp-rot' as string]: '-5deg', animationDelay: '120ms' }}
+                >
+                  Eyes only
+                </span>
+              </div>
+              <h2 className="t-stencil text-[2.4rem]">Pass to {nextName}</h2>
+              <p className="t-typed text-[0.95rem] mt-2">It&apos;s your turn. Make sure the other player isn&apos;t looking.</p>
+              <button autoFocus className="btn btn-ink w-full mt-6" onClick={() => { setShowPass(false); }}>
+                I&apos;m {nextName}, continue
+              </button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

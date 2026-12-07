@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   applyAttack, applyCastAbility, applyEndTurn, applyLeaderAbility, applyMove, applySurrender,
   botPickAction, createGame, currentChampion, parseAbilities, parseChampions, TEAM_SIZE,
   type AbilityTarget, type Direction, type GameState, type GameStateView,
 } from '@muw/shared';
 import { TeamSelect } from '../components/TeamSelect/TeamSelect.js';
+import { DraftLayout } from '../components/TeamSelect/DraftLayout.js';
 import { MatchView } from '../components/Match/MatchView.js';
 
 const HUMAN_ID = 'me';
@@ -16,6 +17,7 @@ const FIRST_BOT_ACTION_DELAY_MS = 3500; // longer breath at match start
 const NEXT_BOT_ACTION_DELAY_MS = 1800;  // between subsequent bot actions
 
 export function AiMatch() {
+  const navigate = useNavigate();
   const [phase, setPhase] = useState<'setup' | 'match'>('setup');
   const [picks, setPicks] = useState<string[]>([]);
   const [leader, setLeader] = useState<string | null>(null);
@@ -106,31 +108,47 @@ export function AiMatch() {
   const view: GameStateView | null = useMemo(() => state ? viewFromState(state) : null, [state]);
 
   if (phase === 'setup' || !view) {
+    const status = !data ? 'Loading the roster…'
+      : picks.length < TEAM_SIZE ? `Pick ${TEAM_SIZE - picks.length} more.`
+      : !leader ? 'Tap a squad member again to make them leader.'
+      : 'Squad ready. The computer drafts from who is left.';
     return (
-      <div className="h-screen w-screen flex flex-col p-4 gap-3 overflow-hidden">
-        <header className="flex items-center justify-between">
-          <h1 className="font-pixel text-base text-muwGold">Versus Computer · Pick Your Team</h1>
-          <Link to="/" className="pixel-btn pixel-btn-steel">Back to Menu</Link>
-        </header>
-        <div className="flex-1 min-h-0 overflow-y-auto thin-scroll pr-2">
-          <TeamSelect
-            myPicks={picks}
-            myLeader={leader}
-            opponentPicks={[]}
-            locked={false}
-            onPick={(n) => { setPicks(prev => prev.includes(n) || prev.length >= TEAM_SIZE ? prev : [...prev, n]); }}
-            onUnpick={(n) => { setPicks(prev => prev.filter(x => x !== n)); if (leader === n) setLeader(null); }}
-            onSetLeader={(n) => { if (picks.includes(n)) setLeader(n); }}
-          />
-        </div>
-        <button className="pixel-btn pixel-btn-gold self-start" disabled={picks.length !== TEAM_SIZE || !leader || !data} onClick={start}>
-          Start Match
-        </button>
-      </div>
+      <DraftLayout
+        title="Versus Computer"
+        subtitle="Draft your squad"
+        onBack={() => { navigate('/'); }}
+        picks={picks}
+        leader={leader}
+        status={status}
+        action={(
+          <button className="btn btn-primary" disabled={picks.length !== TEAM_SIZE || !leader || !data} onClick={start}>
+            Start match
+          </button>
+        )}
+      >
+        <TeamSelect
+          myPicks={picks}
+          myLeader={leader}
+          opponentPicks={[]}
+          locked={false}
+          onPick={(n) => { setPicks(prev => prev.includes(n) || prev.length >= TEAM_SIZE ? prev : [...prev, n]); }}
+          onUnpick={(n) => { setPicks(prev => prev.filter(x => x !== n)); if (leader === n) setLeader(null); }}
+          onSetLeader={(n) => { if (picks.includes(n)) setLeader(n); }}
+        />
+      </DraftLayout>
     );
   }
 
-  return <MatchView state={view} viewerUserId={HUMAN_ID} actions={actions} />;
+  return (
+    <MatchView
+      state={view}
+      viewerUserId={HUMAN_ID}
+      actions={actions}
+      modeLabel="Versus Computer"
+      opponentLabel="Computer"
+      onRematch={() => { setState(null); setPhase('setup'); }}
+    />
+  );
 }
 
 function viewFromState(g: GameState): GameStateView {
