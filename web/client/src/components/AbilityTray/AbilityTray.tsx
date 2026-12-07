@@ -33,11 +33,11 @@ export function AbilityTray(props: AbilityTrayProps) {
     : 'Ready';
 
   return (
-    <div className="plate p-1.5 sm:p-2 grid gap-1.5 grid-cols-4 lg:flex lg:items-stretch" role="toolbar" aria-label="Actions">
+    <div className="bezel p-1.5 sm:p-2 grid gap-1.5 grid-cols-4 lg:flex lg:items-stretch" role="toolbar" aria-label="Actions">
       <div className="col-span-4 grid grid-cols-3 gap-1.5 lg:flex lg:order-2 lg:flex-1">
         {[0, 1, 2].map(i => {
           const a = c?.abilities[i];
-          if (!a) return <div key={i} className="rounded border border-dashed border-desk-line min-h-[56px] lg:flex-1" aria-hidden />;
+          if (!a) return <div key={i} className="border-2 border-dotted border-panel-line min-h-[56px] lg:flex-1" aria-hidden />;
           return (
             <AbilityButton
               key={a.name}
@@ -54,7 +54,7 @@ export function AbilityTray(props: AbilityTrayProps) {
       </div>
 
       <button
-        className="btn lg:order-1 flex-col !gap-0 !min-h-[52px] lg:w-[104px]"
+        className="btn lg:order-1 flex-col !gap-1 !min-h-[52px] !px-2 text-[0.5rem] sm:text-[0.625rem] lg:w-[110px]"
         onClick={props.onMove}
         disabled={off || ap < 1}
         aria-pressed={pending === 'move'}
@@ -62,10 +62,10 @@ export function AbilityTray(props: AbilityTrayProps) {
         title="Move one square (M)"
       >
         <span>Move <kbd>M</kbd></span>
-        <span className="t-typed normal-case tracking-normal font-normal text-[0.7rem] opacity-80">1 AP</span>
+        <span className="t-crt normal-case text-[1.05rem] leading-none opacity-80">1 AP</span>
       </button>
       <button
-        className="btn lg:order-1 flex-col !gap-0 !min-h-[52px] lg:w-[104px]"
+        className="btn lg:order-1 flex-col !gap-1 !min-h-[52px] !px-2 text-[0.5rem] sm:text-[0.625rem] lg:w-[110px]"
         onClick={props.onAttack}
         disabled={off || ap < 2}
         aria-pressed={pending === 'attack'}
@@ -73,26 +73,26 @@ export function AbilityTray(props: AbilityTrayProps) {
         title="Attack in a direction (F)"
       >
         <span>Attack <kbd>F</kbd></span>
-        <span className="t-typed normal-case tracking-normal font-normal text-[0.7rem] opacity-80">2 AP</span>
+        <span className="t-crt normal-case text-[1.05rem] leading-none opacity-80">2 AP</span>
       </button>
 
       <button
-        className="btn lg:order-3 flex-col !items-start !gap-0 !min-h-[52px] !px-2.5 lg:w-[150px] text-left"
-        style={leaderPower && !leaderAbilityUsed && isLeaderTurn && yourTurn ? { ['--btn-bg' as string]: 'var(--gold)', ['--btn-fg' as string]: 'var(--manila-ink)', ['--btn-edge' as string]: 'var(--gold)' } : undefined}
+        className="btn lg:order-3 flex-col !items-start !gap-1 !min-h-[52px] !px-2 lg:w-[150px] text-left"
+        style={leaderPower && !leaderAbilityUsed && isLeaderTurn && yourTurn ? { ['--btn-bg' as string]: 'var(--gold)', ['--btn-fg' as string]: '#1a1205', boxShadow: '0 0 16px rgba(242,193,78,0.55), inset 2px 2px 0 rgba(255,255,255,0.35), 0 4px 0 #000' } : undefined}
         onClick={props.onLeaderAbility}
         disabled={!yourTurn || !isLeaderTurn || leaderAbilityUsed || !leaderPower}
         title={leaderPower ? `${leaderPower.name}: ${leaderPower.description} (L)` : 'Your leader has fallen'}
       >
         <span className="flex items-center gap-1 sm:gap-1.5 w-full min-w-0">
-          <StarIcon size={12} className="shrink-0" />
-          <span className="text-[0.68rem] sm:text-[0.8125rem] leading-tight whitespace-nowrap" style={{ fontStretch: '62%' }}>{leaderPower?.name ?? 'Leader'}</span>
+          <StarIcon size={12} className="shrink-0 hidden sm:block" />
+          <span className="text-[0.4375rem] sm:text-[0.5625rem] leading-none whitespace-nowrap">{leaderPower?.name ?? 'Leader'}</span>
           <kbd>L</kbd>
         </span>
-        <span className="hidden sm:block [@media(min-height:760px)]:block t-typed normal-case tracking-normal font-normal text-[0.65rem] sm:text-[0.7rem] leading-tight opacity-80 w-full">{leaderStatus}</span>
+        <span className="hidden sm:block [@media(min-height:760px)]:block t-crt normal-case text-[1rem] leading-none opacity-80 w-full">{leaderStatus}</span>
       </button>
 
       <button
-        className="btn btn-primary lg:order-4 !min-h-[52px] lg:w-[140px] whitespace-nowrap"
+        className="btn btn-primary lg:order-4 !min-h-[52px] !px-2 text-[0.5rem] sm:text-[0.625rem] lg:w-[150px] whitespace-nowrap"
         onClick={props.onEndTurn}
         disabled={off}
         title="End this champion's turn (E)"
@@ -117,7 +117,7 @@ function AbilityButton({ a, hotkey, yourTurn, mana, ap, pressed, onClick }: {
   const disabled = !yourTurn || !!reason;
   return (
     <button
-      className="btn flex-col !items-start !justify-center !gap-0.5 !px-2 sm:!px-2.5 !py-1.5 text-left normal-case tracking-normal min-w-0 lg:flex-1 !min-h-[56px]"
+      className="btn flex-col !items-start !justify-center !gap-0.5 !px-2 sm:!px-2.5 !py-1.5 text-left normal-case min-w-0 lg:flex-1 !min-h-[56px]"
       onClick={onClick}
       disabled={disabled}
       aria-pressed={pressed}
@@ -125,12 +125,12 @@ function AbilityButton({ a, hotkey, yourTurn, mana, ap, pressed, onClick }: {
       title={`${a.name}: ${abilitySummary(a)} (${hotkey})`}
     >
       <span className="flex items-start gap-1.5 w-full min-w-0">
-        <i className="block mt-[3px] w-2 h-2 rounded-[1px] shrink-0" style={{ background: ABILITY_INK[a.kind] }} aria-hidden />
-        <span className="font-ui font-bold text-[0.75rem] sm:text-[0.8125rem] leading-[1.1] line-clamp-2 sm:line-clamp-1 break-words" style={{ fontStretch: '80%' }}>{a.name}</span>
+        <i className="block mt-[4px] w-2 h-2 shrink-0" style={{ background: ABILITY_INK[a.kind] }} aria-hidden />
+        <span className="t-crt text-[1.05rem] sm:text-[1.25rem] leading-[0.9]">{a.name}</span>
         <kbd className="ml-auto shrink-0">{hotkey}</kbd>
       </span>
-      <span className="hidden sm:block [@media(min-height:760px)]:block t-typed text-[0.7rem] leading-tight opacity-85 w-full sm:truncate">{abilitySummary(a)}</span>
-      <span className="t-typed text-[0.7rem] leading-tight w-full flex gap-x-1.5 flex-wrap" style={{ color: reason && yourTurn ? '#e88a80' : 'var(--chalk-2)' }}>
+      <span className="hidden sm:block [@media(min-height:760px)]:block t-crt text-[1rem] leading-none opacity-85 w-full sm:truncate">{abilitySummary(a)}</span>
+      <span className="t-crt text-[1rem] leading-none w-full flex gap-x-1.5 flex-wrap" style={{ color: reason && yourTurn ? 'var(--amber)' : 'var(--fg-2)' }}>
         {reason && yourTurn ? reason : (<><span className="whitespace-nowrap">{a.requiredActionPoints} AP</span><span className="whitespace-nowrap">{a.manaCost} mana</span></>)}
       </span>
     </button>

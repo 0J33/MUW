@@ -31,14 +31,17 @@ export interface BoardProps {
   } | null;
   leaderIds?: Set<string>;
   fx: BoardFx;
+  // Team colour per seat. Defaults to viewer = blue, other side = red.
+  sideOf?: (ownerIndex: 0 | 1) => 'friend' | 'foe';
 }
 
 const COVER_IMG = '/assets/metal box 3.png';
 const COLS = ['A', 'B', 'C', 'D', 'E'];
 
 export function Board({
-  state, viewerIndex, selectableCells, onCellClick, onUnitClick, onUnitHover, directionPicker, leaderIds, fx,
+  state, viewerIndex, selectableCells, onCellClick, onUnitClick, onUnitHover, directionPicker, leaderIds, fx, sideOf,
 }: BoardProps) {
+  const sideFor = sideOf ?? ((o: 0 | 1) => (o === viewerIndex ? 'friend' : 'foe'));
   const currentId = state.currentChampionId;
   // The viewer's team sits at the bottom. Player 0 lives at engine x=0, so
   // for viewer 0 engine row x renders at visual row 4-x.
@@ -57,18 +60,18 @@ export function Board({
   const targeting = !!selectableCells && selectableCells.size > 0;
 
   return (
-    <div className="mapsheet w-full h-full p-[4.5%] select-none" role="grid" aria-label="Battle map, 5 by 5">
-      {/* Coordinates, like a printed field map. */}
+    <div className="arena w-full h-full p-[4.5%] select-none" role="grid" aria-label="Battle map, 5 by 5">
+      {/* Grid coordinates in the margin. */}
       <div className="absolute inset-x-[4.5%] top-[1%] h-[3.5%] grid grid-cols-5 pointer-events-none" aria-hidden>
-        {COLS.map(c => <span key={c} className="t-label text-ink-3 flex items-center justify-center text-[clamp(0.5rem,1.4vmin,0.7rem)]">{c}</span>)}
+        {COLS.map(c => <span key={c} className="t-tag text-fg-3 flex items-center justify-center text-[clamp(0.4rem,1.1vmin,0.5rem)]">{c}</span>)}
       </div>
       <div className="absolute inset-y-[4.5%] left-[1%] w-[3.5%] grid grid-rows-5 pointer-events-none" aria-hidden>
-        {[0, 1, 2, 3, 4].map(r => <span key={r} className="t-label text-ink-3 flex items-center justify-center text-[clamp(0.5rem,1.4vmin,0.7rem)]">{5 - r}</span>)}
+        {[0, 1, 2, 3, 4].map(r => <span key={r} className="t-tag text-fg-3 flex items-center justify-center text-[clamp(0.4rem,1.1vmin,0.5rem)]">{5 - r}</span>)}
       </div>
 
-      <div className="relative w-full h-full" style={{ boxShadow: 'inset 0 0 0 1.5px var(--map-strong)' }}>
+      <div className="relative w-full h-full" style={{ boxShadow: '0 0 0 2px #000' }}>
         {/* Fold line between the two halves: your side below, theirs above. */}
-        <div aria-hidden className="absolute inset-x-0 top-1/2 h-0 border-t border-dashed border-map-strong/70 pointer-events-none z-[1]" />
+        <div aria-hidden className="absolute inset-x-0 top-1/2 h-0 border-t-2 border-dotted border-panel-hi pointer-events-none z-[1]" />
 
         <div className="map-grid">
           {cells.map(({ x, y, r }) => {
@@ -82,14 +85,15 @@ export function Board({
                 className="map-cell"
                 data-row={r}
                 data-col={y}
+                data-alt={(r + y) % 2 === 1}
                 data-target={isTarget}
                 onClick={() => onCellClick?.(x, y)}
                 aria-label={`${COLS[y]}${5 - r}${isTarget ? ', target' : ''}`}
               >
                 {cell?.type === 'cover' && (
                   <div className="absolute inset-[10%] flex flex-col items-center justify-center pointer-events-none">
-                    <img src={COVER_IMG} alt="Cover" className="sprite w-[78%] h-[66%] object-contain drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)]" />
-                    <span className="t-typed font-bold text-[clamp(0.55rem,1.5vmin,0.8rem)] leading-none mt-[4%] px-1 bg-paper/85 rounded-[2px]">{cell.hp}</span>
+                    <img src={COVER_IMG} alt="Cover" className="sprite w-[78%] h-[66%] object-contain" />
+                    <span className="t-score text-[clamp(0.4rem,1.2vmin,0.55rem)] text-fg-2 mt-[5%] px-1 py-[2px] bg-black">{cell.hp}</span>
                   </div>
                 )}
               </div>
@@ -102,7 +106,7 @@ export function Board({
           const r = renderRow(c.x);
           const wash = fx.washes[c.id];
           const isCurrent = c.id === currentId;
-          const side = c.ownerIndex === viewerIndex ? 'friend' : 'foe';
+          const side = sideFor(c.ownerIndex);
           return (
             <div
               key={c.id}
@@ -135,9 +139,9 @@ export function Board({
             style={{ transform: `translate(${g.champ.y * 100}%, ${renderRow(g.champ.x) * 100}%)`, transition: 'none' }}
           >
             <div className="w-full h-full" style={{ animation: 'flashOut 500ms var(--ease-out) 700ms forwards' }}>
-              <Chit champ={{ ...g.champ, currentHP: 0 }} side={g.champ.ownerIndex === viewerIndex ? 'friend' : 'foe'} active={false} leader={false} targetable={false} />
+              <Chit champ={{ ...g.champ, currentHP: 0 }} side={sideFor(g.champ.ownerIndex)} active={false} leader={false} targetable={false} />
               <div className="absolute inset-0 flex items-center justify-center">
-                <span className="stamp stamp-in text-[clamp(0.9rem,3.6vmin,1.9rem)] bg-paper/80" style={{ ['--stamp-rot' as string]: '-12deg' }}>K.O.</span>
+                <span className="t-arcade marquee pop-in text-[clamp(0.9rem,3.4vmin,1.6rem)]">K.O.</span>
               </div>
             </div>
           </div>
@@ -150,7 +154,7 @@ export function Board({
             style={{
               left: `${(f.y + 0.5) * 20}%`,
               top: `${(renderRow(f.x) + 0.5) * 20}%`,
-              color: f.delta < 0 ? 'var(--foe)' : 'var(--heal)',
+              color: f.delta < 0 ? '#ff5a5a' : 'var(--heal)',
             }}
           >
             {f.delta > 0 ? `+${f.delta}` : f.delta}
@@ -197,22 +201,22 @@ function Chit({ champ, side, active, leader, targetable, wash, onClick, onHover 
       onPointerEnter={(e) => { if (e.pointerType === 'mouse') onHover?.(champ); }}
       onPointerLeave={(e) => { if (e.pointerType === 'mouse') onHover?.(null); }}
       aria-label={label}
-      style={targetable ? { outline: '2px dashed var(--foe)', outlineOffset: 2, cursor: 'crosshair' } : undefined}
+      style={targetable ? { outline: '2px solid var(--gold)', outlineOffset: 2, cursor: 'crosshair' } : undefined}
     >
       <span className="chit-band">
-        <span className="flex items-center gap-[0.2em] t-label text-[clamp(0.45rem,1.3vmin,0.68rem)] leading-none">
-          {leader && <span className="text-gold"><StarIcon size={10} /></span>}
-          <span className="px-[0.3em] py-[0.15em] rounded-[2px] leading-none" style={{ background: KIND_TAB[champ.kind], boxShadow: '0 0 0 1px rgba(255,255,255,0.35)' }}>{champ.kind}</span>
+        <span className="flex items-center gap-[0.25em] t-tag text-[clamp(0.375rem,1vmin,0.5rem)] leading-none">
+          {leader && <span className="text-gold drop-shadow-[1px_1px_0_#000]"><StarIcon size={10} /></span>}
+          <span className="px-[0.3em] py-[0.25em] leading-none text-black" style={{ background: KIND_TAB[champ.kind] }}>{champ.kind}</span>
         </span>
-        <span className="t-typed font-bold text-[clamp(0.5rem,1.4vmin,0.75rem)] leading-none">{champ.currentActionPoints}<span className="opacity-70">AP</span></span>
+        <span className="t-score text-[clamp(0.375rem,1vmin,0.5rem)] leading-none" style={{ textShadow: '1px 1px 0 #000' }}>{champ.currentActionPoints}AP</span>
       </span>
       <span className="chit-photo">
         <img src={portraitUrl(champ.name)} alt="" className="sprite" draggable={false} />
       </span>
       {(buffs > 0 || debuffs > 0) && (
         <span className="absolute right-[5%] bottom-[18%] flex gap-[2px]" aria-hidden>
-          {Array.from({ length: Math.min(buffs, 3) }).map((_, i) => <i key={`b${i}`} className="block w-[6px] h-[6px] rounded-full bg-heal ring-1 ring-paper" />)}
-          {Array.from({ length: Math.min(debuffs, 3) }).map((_, i) => <i key={`d${i}`} className="block w-[6px] h-[6px] rounded-full bg-foe ring-1 ring-paper" />)}
+          {Array.from({ length: Math.min(buffs, 3) }).map((_, i) => <i key={`b${i}`} className="block w-[6px] h-[6px] bg-heal ring-1 ring-black" />)}
+          {Array.from({ length: Math.min(debuffs, 3) }).map((_, i) => <i key={`d${i}`} className="block w-[6px] h-[6px] bg-foe ring-1 ring-black" />)}
         </span>
       )}
       <span className="chit-hp" data-low={pct < 0.3}>
@@ -222,7 +226,7 @@ function Chit({ champ, side, active, leader, targetable, wash, onClick, onHover 
         <span
           key={wash.key}
           className="fx-wash"
-          style={{ background: wash.kind === 'damage' ? 'rgba(192,52,43,0.55)' : wash.kind === 'heal' ? 'rgba(44,122,75,0.45)' : 'rgba(106,68,174,0.45)' }}
+          style={{ background: wash.kind === 'damage' ? 'rgba(255,64,87,0.6)' : wash.kind === 'heal' ? 'rgba(61,220,132,0.5)' : 'rgba(176,124,255,0.5)' }}
         />
       )}
     </button>

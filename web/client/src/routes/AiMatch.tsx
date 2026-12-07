@@ -114,8 +114,8 @@ export function AiMatch() {
       : 'Squad ready. The computer drafts from who is left.';
     return (
       <DraftLayout
-        title="Versus Computer"
-        subtitle="Draft your squad"
+        title="1P vs CPU"
+        subtitle="Select 3 fighters"
         onBack={() => { navigate('/'); }}
         picks={picks}
         leader={leader}
@@ -144,8 +144,9 @@ export function AiMatch() {
       state={view}
       viewerUserId={HUMAN_ID}
       actions={actions}
-      modeLabel="Versus Computer"
-      opponentLabel="Computer"
+      modeLabel="1P vs CPU"
+      opponentLabel="CPU"
+      selfLabel="1P"
       onRematch={() => { setState(null); setPhase('setup'); }}
     />
   );

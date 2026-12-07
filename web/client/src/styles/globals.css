@@ -2,57 +2,42 @@
 @tailwind components;
 
 /* ─────────────────────────────────────────────────────────────────────
-   FIELD DOSSIER
-   A match is an operation run from a file on a dark desk: manila folder
-   stock, typed paper, a stencilled map board, rubber-stamp state.
-   Friendly = blue force, hostile = red force (map convention). Red is
-   also the stamp ink: it always means harm or a hostile.
+   ARCADE CABINET
+   Every screen is the cabinet's CRT: attract mode, character select,
+   the fight. Chunky black-edged bevels, Press Start 2P for short
+   labels, VT323 for anything you read. Gold with a red drop shadow is
+   the marquee voice. P1 blue, P2 red. Sprites always pixel-crisp.
    ───────────────────────────────────────────────────────────────────── */
 
 :root {
-  --desk: #0e1113;
-  --desk-2: #171b1e;
-  --desk-3: #20262a;
-  --desk-line: #2b3236;
+  --screen: #07080d;
+  --panel: #111522;
+  --panel-2: #1a2033;
+  --panel-line: #2c3550;
+  --panel-hi: #3a4566;
+  --tile: #0d1120;
 
-  --manila: #d4a955;
-  --manila-deep: #b48a3c;
-  --manila-ink: #3a2a10;
+  --fg: #f2efe6;
+  --fg-2: #aab1c4;
+  --fg-3: #7a8399;
 
-  --paper: #e9e4d6;
-  --paper-2: #ddd6c4;
-  --paper-line: #c4bba5;
+  --gold: #f2c14e;
+  --gold-deep: #9a6d10;
+  --red: #b3001b;
 
-  --ink: #1c1d20;
-  --ink-2: #4a4840;
-  --ink-3: #625e53;
+  --friend: #3d8bff;
+  --foe: #ff4057;
+  --heal: #3ddc84;
+  --cc: #b07cff;
+  --amber: #ffa62b;
 
-  --chalk: #e8e4d8;
-  --chalk-2: #a39f92;
-  --chalk-3: #7d796e;
-
-  --map: #d7dbc9;
-  --map-line: #a9b19c;
-  --map-strong: #7e8a73;
-
-  --friend: #2b59c3;
-  --foe: #c0342b;
-  --heal: #2c7a4b;
-  --cc: #6a44ae;
-  --gold: #e0ac2e;
-
-  --f-stencil: 'Big Shoulders Stencil Display', Impact, sans-serif;
-  --f-type: 'Courier Prime', 'Courier New', monospace;
-  --f-ui: 'Archivo', system-ui, sans-serif;
+  --f-pixel: 'Press Start 2P', monospace;
+  --f-crt: 'VT323', monospace;
 
   /* Motion tokens (Emil Kowalski's curves). */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-
-  /* Paper is lifted off the desk: one soft contact shadow + one ambient. */
-  --lift-1: 0 1px 2px rgba(0, 0, 0, 0.45), 0 6px 16px -8px rgba(0, 0, 0, 0.6);
-  --lift-2: 0 2px 4px rgba(0, 0, 0, 0.4), 0 18px 40px -14px rgba(0, 0, 0, 0.75);
 
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -67,147 +52,135 @@ html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior: none;
-  background: var(--desk);
+  background: var(--screen);
   color-scheme: dark;
 }
 
 body {
   margin: 0;
-  font-family: var(--f-ui);
-  font-size: 0.9375rem;
-  line-height: 1.45;
-  color: var(--chalk);
+  font-family: var(--f-crt);
+  font-size: 1.25rem;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  color: var(--fg);
   overflow: hidden;
   overscroll-behavior: none;
-  -webkit-font-smoothing: antialiased;
   font-variant-numeric: tabular-nums;
-  /* The desk: dark blotter with one pool of lamp light. */
+  /* The tube: a faint phosphor bloom in the middle of a black screen. */
   background:
-    radial-gradient(1200px 800px at 50% 0%, rgba(232, 228, 216, 0.06), transparent 60%),
-    var(--desk);
+    radial-gradient(ellipse 90% 70% at 50% 40%, rgba(61, 139, 255, 0.07), transparent 70%),
+    var(--screen);
 }
 
-::selection { background: var(--manila); color: var(--manila-ink); }
+/* CRT scanlines + vignette over everything. Purely optical: no input. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.16) 0, rgba(0, 0, 0, 0.16) 1px, transparent 1px, transparent 3px),
+    radial-gradient(ellipse at center, transparent 62%, rgba(0, 0, 0, 0.45) 100%);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  body::after { display: none; }
+}
 
-/* Sprites are the only raster content and must stay crisp. */
-.sprite {
+::selection { background: var(--gold); color: var(--screen); }
+
+/* Sprites are the content and must stay crisp. */
+img, .sprite {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   -webkit-user-drag: none;
-  user-select: none;
 }
+.sprite { user-select: none; }
 
 input, textarea, select { font-size: 16px; }
 
-button, a, [role="button"], label {
-  touch-action: manipulation;
-}
+button, a, [role="button"], label { touch-action: manipulation; }
 button, [role="button"] {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
 }
 
-:focus-visible {
-  outline: 2px solid var(--manila);
-  outline-offset: 2px;
-}
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
-/* Scrollbars ride the palette. */
-* { scrollbar-width: thin; scrollbar-color: var(--desk-line) transparent; }
-.on-paper, .on-paper * { scrollbar-color: var(--paper-line) transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--panel-hi) transparent; }
 
 /* ─── Type roles ────────────────────────────────────────────────────── */
-.t-stencil {
-  font-family: var(--f-stencil);
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  line-height: 0.92;
-  text-transform: uppercase;
-}
-.t-typed {
-  font-family: var(--f-type);
+/* Press Start 2P: short labels only. Sizes stay on its 8px grid. */
+.t-arcade {
+  font-family: var(--f-pixel);
+  font-weight: 400;
   letter-spacing: 0;
-}
-.t-label {
-  font-family: var(--f-ui);
-  font-stretch: 75%;
-  font-weight: 650;
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
+  line-height: 1.3;
   text-transform: uppercase;
 }
-.t-num {
-  font-family: var(--f-stencil);
-  font-weight: 800;
+.t-tag {
+  font-family: var(--f-pixel);
+  font-size: 0.5rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.t-score {
+  font-family: var(--f-pixel);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
+/* VT323: everything that gets read. */
+.t-crt {
+  font-family: var(--f-crt);
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+/* The marquee voice: gold with a hard red drop. */
+.marquee {
+  color: var(--gold);
+  text-shadow: 0 0.12em 0 var(--red), 0 0 18px rgba(242, 193, 78, 0.35);
+}
+.marquee-sm { color: var(--gold); text-shadow: 0 2px 0 var(--red); }
 
 /* ─── Surfaces ──────────────────────────────────────────────────────── */
-/* Paper fibre: a faint fractal-noise tile, multiplied into paper and
-   manila so they read as stock, not as flat fills. */
-.paper, .manila, .mapsheet {
+/* Bevelled cabinet panel: black edge, light top-left, dark bottom-right. */
+.panel {
   position: relative;
-  isolation: isolate;
+  background: var(--panel);
+  color: var(--fg);
+  border: 2px solid #000;
+  box-shadow:
+    inset 2px 2px 0 var(--panel-hi),
+    inset -2px -2px 0 #05070d,
+    0 4px 0 #000;
 }
-.paper::after, .manila::after, .mapsheet::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  border-radius: inherit;
-  opacity: 0.35;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.45 0 0 0 0 0.35 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+/* The lit panel: gold frame with the marquee's red behind it. */
+.panel-hi {
+  position: relative;
+  background: #17150f;
+  color: var(--fg);
+  border: 2px solid var(--gold);
+  box-shadow:
+    inset 0 0 0 2px #000,
+    0 0 0 2px #000,
+    0 0 0 4px var(--red),
+    0 0 0 6px #000;
 }
-.paper {
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 3px;
-  box-shadow: var(--lift-1);
+/* Flat inset well for chrome that is not a card: tray, rails. */
+.bezel {
+  background: #0b0e18;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 2px var(--panel-line);
 }
-.manila {
-  background: var(--manila);
-  color: var(--manila-ink);
-  border-radius: 4px;
-  box-shadow: var(--lift-2), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-.mapsheet {
-  background: var(--map);
-  color: var(--ink);
-  border-radius: 2px;
-  box-shadow: var(--lift-2);
-}
-/* Raised panel on the desk itself (not paper): for chrome that is not a
-   document, like the top bar and the action tray. */
-.plate {
-  background: var(--desk-2);
-  border: 1px solid var(--desk-line);
-  border-radius: 6px;
-}
+.rule { border-top: 2px dotted var(--panel-line); }
 
-/* A ruled line, like a typed form. */
-.rule { border-top: 1px dashed var(--paper-line); }
-.rule-desk { border-top: 1px solid var(--desk-line); }
-
-/* Folder tab: sits on the top edge of a manila or paper surface. */
-.tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.75rem 0.3rem;
-  border-radius: 4px 4px 0 0;
-  background: var(--manila);
-  color: var(--manila-ink);
-}
-
-/* ─── Buttons ───────────────────────────────────────────────────────── */
+/* ─── Buttons: arcade push buttons ──────────────────────────────────── */
 .btn {
-  --btn-bg: var(--desk-3);
-  --btn-fg: var(--chalk);
-  --btn-edge: var(--desk-line);
+  --btn-bg: var(--panel-2);
+  --btn-fg: var(--fg);
+  --btn-edge: #000;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -215,96 +188,109 @@ button, [role="button"] {
   gap: 0.5rem;
   min-height: 44px;
   padding: 0 1rem;
-  border: 1px solid var(--btn-edge);
-  border-radius: 4px;
+  border: 2px solid var(--btn-edge);
+  border-radius: 0;
   background: var(--btn-bg);
   color: var(--btn-fg);
-  font-family: var(--f-ui);
-  font-stretch: 80%;
-  font-weight: 700;
-  font-size: 0.8125rem;
-  letter-spacing: 0.06em;
+  font-family: var(--f-pixel);
+  font-size: 0.625rem;
+  line-height: 1.3;
   text-transform: uppercase;
   text-decoration: none;
   cursor: pointer;
-  transition: transform 120ms var(--ease-out), background-color 150ms ease, border-color 150ms ease, color 150ms ease, opacity 150ms ease;
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.16),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+    0 4px 0 #000;
+  transition: transform 100ms var(--ease-out), box-shadow 100ms var(--ease-out), background-color 150ms ease, opacity 150ms ease;
 }
-.btn:active:not(:disabled) { transform: scale(0.97); }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.38; cursor: not-allowed; }
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.3), 0 1px 0 #000;
+}
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.35; cursor: not-allowed; }
 @media (hover: hover) and (pointer: fine) {
-  .btn:hover:not(:disabled) { border-color: var(--chalk-3); }
-  .btn-primary:hover:not(:disabled) { background: #dfb664; border-color: #dfb664; }
-  .btn-danger:hover:not(:disabled) { background: #d23c32; }
+  .btn:hover:not(:disabled) { filter: brightness(1.15); }
 }
-.btn-primary { --btn-bg: var(--manila); --btn-fg: var(--manila-ink); --btn-edge: var(--manila); }
-.btn-ink { --btn-bg: var(--ink); --btn-fg: var(--paper); --btn-edge: var(--ink); }
-.btn-ghost { --btn-bg: transparent; --btn-fg: var(--chalk); --btn-edge: var(--desk-line); }
-.btn-danger { --btn-bg: var(--foe); --btn-fg: #fff; --btn-edge: var(--foe); }
-.btn-paper { --btn-bg: transparent; --btn-fg: var(--ink); --btn-edge: var(--paper-line); }
-@media (hover: hover) and (pointer: fine) {
-  .btn-paper:hover:not(:disabled) { border-color: var(--ink-2); }
-}
-.btn-sm { min-height: 36px; padding: 0 0.75rem; font-size: 0.75rem; }
+.btn-primary { --btn-bg: var(--gold); --btn-fg: #1a1205; }
+.btn-danger { --btn-bg: var(--red); --btn-fg: #fff; }
+.btn-ghost { --btn-bg: transparent; --btn-fg: var(--fg); box-shadow: inset 0 0 0 2px var(--panel-line); border-color: transparent; }
+.btn-ghost:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 0 0 2px var(--panel-hi); }
+.btn-sm { min-height: 36px; padding: 0 0.75rem; font-size: 0.5rem; }
 .btn-icon { width: 44px; padding: 0; }
+/* A queued intent (Move, Attack, an aimed ability) stays lit. */
+.btn[data-pressed="true"] {
+  --btn-bg: #2a220c;
+  --btn-fg: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px #000, 0 0 14px rgba(242, 193, 78, 0.45), inset 0 0 0 2px rgba(242, 193, 78, 0.25);
+  transform: translateY(2px);
+}
 
 kbd {
-  font-family: var(--f-type);
-  font-size: 0.6875rem;
-  font-weight: 700;
-  padding: 0 0.3em;
-  border-radius: 2px;
+  font-family: var(--f-pixel);
+  font-size: 0.4375rem;
+  padding: 2px 3px 1px;
   border: 1px solid currentColor;
-  opacity: 0.7;
-  line-height: 1.3;
+  opacity: 0.75;
+  line-height: 1;
 }
-/* Shortcut hints only where a keyboard is the likely input. */
 @media (pointer: coarse), (max-width: 1023px) { kbd { display: none; } }
 
-/* Text input typed onto a form line. */
 .field {
   width: 100%;
   min-height: 44px;
-  padding: 0.5rem 0.25rem;
-  border: 0;
-  border-bottom: 1.5px solid var(--manila-ink);
-  background: transparent;
-  color: var(--manila-ink);
-  font-family: var(--f-type);
-  font-weight: 700;
-  font-size: 1.125rem;
+  padding: 0.25rem 0.6rem;
+  border: 2px solid var(--panel-line);
+  background: #05060a;
+  color: var(--fg);
+  font-family: var(--f-crt);
+  font-size: 1.5rem;
   border-radius: 0;
+  caret-color: var(--gold);
 }
-.field::placeholder { color: rgba(58, 42, 16, 0.55); }
-.field:focus { outline: none; border-bottom-color: var(--foe); }
-.field:focus-visible { outline: none; }
+.field::placeholder { color: var(--fg-3); }
+.field:focus { outline: none; border-color: var(--gold); }
 
-/* ─── Rubber stamp ──────────────────────────────────────────────────── */
-.stamp {
+/* Pixel sign: OFFLINE, TAKEN, K.O. */
+.pstamp {
   display: inline-block;
-  padding: 0.15em 0.5em 0.1em;
-  border: 2.5px solid currentColor;
-  border-radius: 3px;
-  font-family: var(--f-stencil);
-  font-weight: 900;
-  letter-spacing: 0.06em;
+  padding: 0.35em 0.5em 0.25em;
+  border: 2px solid currentColor;
+  font-family: var(--f-pixel);
   line-height: 1;
   text-transform: uppercase;
   color: var(--foe);
-  transform: rotate(var(--stamp-rot, -6deg));
+  background: rgba(0, 0, 0, 0.75);
+  text-shadow: 2px 2px 0 #000;
 }
-.stamp-blue { color: var(--friend); }
-.stamp-ink { color: var(--ink); }
 
-/* One-shot stamp slam: used for K.O., the hotseat handoff, and the
-   verdict. Rare moments, so they get a little weight. */
-@keyframes stampIn {
-  0%   { opacity: 0; transform: scale(1.35) rotate(var(--stamp-rot, -6deg)); }
-  60%  { opacity: 1; transform: scale(0.97) rotate(var(--stamp-rot, -6deg)); }
-  100% { opacity: 1; transform: scale(1) rotate(var(--stamp-rot, -6deg)); }
+/* One-shot pop for K.O., banners and the verdict. */
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(1.4); }
+  60%  { opacity: 1; transform: scale(0.96); }
+  100% { opacity: 1; transform: scale(1); }
 }
-.stamp-in { animation: stampIn 260ms var(--ease-out) both; }
+.pop-in { animation: popIn 260ms var(--ease-out) both; }
 
-/* ─── Board ─────────────────────────────────────────────────────────── */
+/* PRESS START: the attract-mode blink. Stepped, like a real cabinet. */
+@keyframes blink { 50% { opacity: 0; } }
+.blink { animation: blink 1.1s steps(1) infinite; }
+
+/* ─── Arena (board) ─────────────────────────────────────────────────── */
+.arena {
+  position: relative;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 50%, rgba(176, 124, 255, 0.10), transparent 75%),
+    #070914;
+  border: 2px solid #000;
+  box-shadow:
+    inset 0 0 0 2px #2a3a7a,
+    inset 0 0 28px rgba(61, 139, 255, 0.18),
+    0 0 0 2px #000,
+    0 0 36px rgba(61, 139, 255, 0.22),
+    0 0 90px rgba(176, 124, 255, 0.10);
+}
 .map-grid {
   position: absolute;
   inset: 0;
@@ -314,63 +300,59 @@ kbd {
 }
 .map-cell {
   position: relative;
-  border-right: 1px solid var(--map-line);
-  border-bottom: 1px solid var(--map-line);
-  background-image:
-    linear-gradient(to right, rgba(126, 138, 115, 0.18) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(126, 138, 115, 0.18) 1px, transparent 1px);
-  background-size: 25% 25%;
+  background: rgba(13, 17, 32, 0.55);
+  /* Neon grid: a lit line plus a soft halo on every cell edge. */
+  box-shadow:
+    inset 0 0 0 1px rgba(90, 140, 255, 0.55),
+    inset 0 0 10px rgba(61, 139, 255, 0.16);
 }
-.map-cell[data-col="4"] { border-right: 0; }
-.map-cell[data-row="4"] { border-bottom: 0; }
+.map-cell[data-alt="true"] { background: rgba(24, 20, 48, 0.55); }
 .map-cell[data-target="true"] { cursor: crosshair; }
 .map-cell[data-target="true"]::before {
   content: '';
   position: absolute;
-  inset: 6%;
-  border: 2px dashed var(--foe);
-  border-radius: 2px;
-  animation: targetIn 160ms var(--ease-out) both;
+  inset: 5%;
+  border: 2px solid var(--gold);
+  box-shadow: 0 0 10px rgba(242, 193, 78, 0.45), inset 0 0 10px rgba(242, 193, 78, 0.25);
+  animation: targetIn 140ms var(--ease-out) both;
 }
 @keyframes targetIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
 @media (hover: hover) and (pointer: fine) {
-  .map-cell[data-target="true"]:hover::before { background: rgba(192, 52, 43, 0.12); }
+  .map-cell[data-target="true"]:hover::before { background: rgba(242, 193, 78, 0.14); }
 }
 
-/* Units are absolutely placed and travel by transform, so a move reads
-   as the chit sliding across the map, and a second move mid-slide simply
-   retargets (CSS transitions are interruptible). */
+/* Units travel by transform, so a move reads as a slide and a second
+   move mid-slide simply retargets (transitions are interruptible). */
 .unit {
   position: absolute;
   left: 0;
   top: 0;
   width: 20%;
   height: 20%;
-  padding: 0.6%;
-  transition: transform 240ms var(--ease-in-out);
+  padding: 0.7%;
+  transition: transform 220ms var(--ease-in-out);
   will-change: transform;
 }
 .chit {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.35), 0 4px 10px -4px rgba(0, 0, 0, 0.5);
-  border: 2px solid var(--side, var(--ink));
+  background: #151b2e;
+  border: 2px solid #000;
+  box-shadow: inset 0 0 0 2px var(--side, var(--panel-hi)), 0 3px 0 #000;
   overflow: hidden;
   cursor: pointer;
-  transition: box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+  transition: box-shadow 160ms var(--ease-out), transform 160ms var(--ease-out);
 }
 .chit[data-side="friend"] { --side: var(--friend); }
 .chit[data-side="foe"] { --side: var(--foe); }
 .chit[data-active="true"] {
-  box-shadow: 0 0 0 3px var(--manila), 0 10px 20px -6px rgba(0, 0, 0, 0.6);
-  transform: translateY(-3%);
+  box-shadow: inset 0 0 0 2px var(--gold), 0 0 0 2px var(--gold), 0 0 16px rgba(242, 193, 78, 0.55), 0 3px 0 #000;
+  transform: translateY(-4%);
 }
 .chit-photo {
   position: absolute;
-  inset: 13% 6% 20%;
+  inset: 16% 8% 19%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -379,77 +361,85 @@ kbd {
 .chit-band {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 14%;
+  height: 15%;
   min-height: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 5%;
-  background: var(--side, var(--ink));
+  padding: 0 6%;
+  background: var(--side, var(--panel-hi));
   color: #fff;
+}
+/* Score-style segmented HP bar in the team colour. */
+.hpbar {
+  position: relative;
+  height: 12px;
+  background: #04050a;
+  box-shadow: 0 0 0 2px #000, inset 0 0 0 1px var(--panel-line);
+  overflow: hidden;
 }
 .chit-hp {
   position: absolute;
-  left: 6%;
-  right: 6%;
+  left: 7%;
+  right: 7%;
   bottom: 6%;
-  height: 8%;
+  height: 9%;
   min-height: 5px;
-  border-radius: 2px;
-  /* A visible empty track, so lost health reads as missing bar. */
-  background: var(--paper-2);
-  box-shadow: inset 0 0 0 1px rgba(28, 29, 32, 0.35);
+  background: #04050a;
+  box-shadow: 0 0 0 1px #000;
   overflow: hidden;
 }
-.chit-hp > i {
+.chit-hp > i, .hpbar > i {
   position: absolute;
   inset: 1px auto 1px 1px;
   width: calc(100% - 2px);
-  border-radius: 1px;
-  background: var(--side, var(--ink));
+  background: var(--side, var(--fg));
   transform-origin: left center;
   transition: transform 320ms var(--ease-out), background-color 200ms ease;
 }
-/* Below 30%: warning amber, whichever side. */
-.chit-hp[data-low="true"] > i { background: #e0782e; }
+.chit-hp::after, .hpbar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to right, transparent 0, transparent calc(10% - 1px), #04050a calc(10% - 1px), #04050a 10%);
+  pointer-events: none;
+}
+.chit-hp[data-low="true"] > i, .hpbar[data-low="true"] > i { background: var(--amber); }
 
-/* Hit: a short shake on the chit. One-shot, re-keyed per hit. */
+/* Hit: a short shake. One-shot, re-keyed per hit. */
 @keyframes hitShake {
   0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-5%); }
-  50% { transform: translateX(4%); }
+  25% { transform: translateX(-6%); }
+  50% { transform: translateX(5%); }
   75% { transform: translateX(-2%); }
 }
-.unit-hit .chit { animation: hitShake 260ms var(--ease-out); }
-@keyframes flashOut { from { opacity: 0.85; } to { opacity: 0; } }
+.unit-hit .chit { animation: hitShake 240ms var(--ease-out); }
+@keyframes flashOut { from { opacity: 0.9; } to { opacity: 0; } }
 .fx-wash {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  border-radius: 4px;
-  animation: flashOut 420ms var(--ease-out) forwards;
+  animation: flashOut 380ms var(--ease-out) forwards;
 }
 
-/* Floating numbers rise and fade; they never block input. */
+/* Score-style floating numbers. */
 @keyframes floatUp {
-  0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.9); }
-  15%  { opacity: 1; transform: translate(-50%, -60%) scale(1); }
-  100% { opacity: 0; transform: translate(-50%, -160%) scale(1); }
+  0%   { opacity: 0; transform: translate(-50%, -30%) scale(1.3); }
+  14%  { opacity: 1; transform: translate(-50%, -60%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -170%) scale(1); }
 }
 .floater {
   position: absolute;
   pointer-events: none;
   z-index: 20;
   animation: floatUp 820ms var(--ease-out) forwards;
-  font-family: var(--f-stencil);
-  font-weight: 900;
-  font-size: clamp(1.1rem, 3.2vmin, 1.9rem);
+  font-family: var(--f-pixel);
+  font-size: clamp(0.75rem, 2.6vmin, 1.25rem);
   line-height: 1;
-  -webkit-text-stroke: 4px var(--paper);
-  paint-order: stroke fill;
+  text-shadow: 2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000, 2px 2px 0 #000;
 }
 
-/* Direction picker: four arrow tabs around the active chit. */
+/* Direction picker: square arcade buttons around the active unit. */
 .dir-btn {
   position: absolute;
   z-index: 30;
@@ -458,31 +448,45 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 0;
-  border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.6);
+  border: 2px solid #000;
+  background: var(--gold);
+  color: #1a1205;
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.35), inset -2px -2px 0 rgba(0, 0, 0, 0.3), 0 3px 0 #000;
   cursor: pointer;
   transform: translate(-50%, -50%);
-  transition: transform 120ms var(--ease-out), background-color 150ms ease;
-  animation: dirIn 160ms var(--ease-out) both;
+  transition: transform 100ms var(--ease-out);
+  animation: dirIn 140ms var(--ease-out) both;
 }
-.dir-btn:active { transform: translate(-50%, -50%) scale(0.92); }
-@media (hover: hover) and (pointer: fine) { .dir-btn:hover { background: var(--foe); } }
+.dir-btn:active { transform: translate(-50%, calc(-50% + 2px)); }
+@media (hover: hover) and (pointer: fine) { .dir-btn:hover { filter: brightness(1.12); } }
 .dir-cancel {
   width: clamp(28px, 6%, 36px);
-  background: var(--paper);
-  color: var(--ink);
-  border: 1.5px solid var(--ink);
+  background: #000;
+  color: var(--fg);
+  box-shadow: inset 0 0 0 2px var(--panel-hi);
 }
-@media (hover: hover) and (pointer: fine) { .dir-cancel:hover { background: var(--paper-2); } }
 @keyframes dirIn {
   from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
   to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
-/* ─── Turn order: one ruled line of stations ────────────────────────── */
+/* READY? / FIGHT! and side-handoff banners. Never block input. */
+@keyframes bannerIn {
+  0%   { opacity: 0; transform: translateX(-6%); }
+  18%  { opacity: 1; transform: translateX(0); }
+  78%  { opacity: 1; transform: translateX(0); }
+  100% { opacity: 0; transform: translateX(4%); }
+}
+.banner-strip { animation: bannerIn 900ms var(--ease-out) both; }
+@keyframes readyFight {
+  0%   { opacity: 0; transform: scale(1.5); }
+  12%  { opacity: 1; transform: scale(1); }
+  80%  { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.96); }
+}
+.ready-word { animation: readyFight 700ms var(--ease-out) both; }
+
+/* ─── Turn order: one ruled line of stops ───────────────────────────── */
 .stations { position: relative; }
 .stations::before {
   content: '';
@@ -491,55 +495,49 @@ kbd {
   top: 16px;
   bottom: 16px;
   width: 2px;
-  background: var(--desk-line);
+  background: var(--panel-line);
 }
 .station-dot {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  border: 2px solid var(--side, var(--chalk-3));
-  background: var(--desk);
+  border: 2px solid var(--side, var(--fg-3));
+  background: var(--tile);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   flex-shrink: 0;
   position: relative;
-  transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
 }
-.station-dot[data-now="true"] { transform: scale(1.12); box-shadow: 0 0 0 3px var(--manila); background: var(--paper); }
+.station-dot[data-now="true"] { transform: scale(1.12); box-shadow: 0 0 0 2px #000, 0 0 0 4px var(--gold); }
 
-/* ─── Sheets ────────────────────────────────────────────────────────── */
+/* ─── Sheets / layout helpers ───────────────────────────────────────── */
 .sheet-scroll { overflow-y: auto; overscroll-behavior: contain; }
 .pb-safe { padding-bottom: max(0.75rem, var(--safe-b)); }
 .pt-safe { padding-top: max(0.5rem, var(--safe-t)); }
 .px-safe { padding-left: max(0.75rem, var(--safe-l)); padding-right: max(0.75rem, var(--safe-r)); }
 
-/* ─── Reduced motion: keep fades, drop travel and shake ─────────────── */
-@media (prefers-reduced-motion: reduce) {
-  .unit { transition: none; }
-  .unit-hit .chit { animation: none; }
-  .chit[data-active="true"] { transform: none; }
-  .floater { animation-name: fadeOnly; }
-  .stamp-in { animation: fadeIn 160ms ease both; }
-  .dir-btn { animation: fadeIn 120ms ease both; }
-  .map-cell[data-target="true"]::before { animation: fadeIn 120ms ease both; }
-  .station-dot { transition: none; }
-  .btn:active:not(:disabled) { transform: none; }
-}
+/* ─── Reduced motion: keep fades, drop travel, shake, blink and pops ── */
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes fadeOnly {
   0% { opacity: 0; transform: translate(-50%, -60%); }
   15% { opacity: 1; transform: translate(-50%, -60%); }
   100% { opacity: 0; transform: translate(-50%, -60%); }
 }
-
-/* A queued intent (Move, Attack, an aimed ability) stays visibly armed. */
-.btn[data-pressed="true"] {
-  --btn-bg: var(--paper);
-  --btn-fg: var(--ink);
-  --btn-edge: var(--manila);
-  box-shadow: 0 0 0 2px var(--manila);
+@keyframes fadeInOut { 0% { opacity: 0; } 15% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .unit { transition: none; }
+  .unit-hit .chit { animation: none; }
+  .chit[data-active="true"] { transform: none; }
+  .floater { animation-name: fadeOnly; }
+  .pop-in { animation: fadeIn 160ms ease both; }
+  .blink { animation: none; }
+  .banner-strip, .ready-word { animation-name: fadeInOut; }
+  .dir-btn { animation: fadeIn 120ms ease both; }
+  .map-cell[data-target="true"]::before { animation: fadeIn 120ms ease both; }
+  .station-dot { transition: none; }
+  .btn:active:not(:disabled), .btn[data-pressed="true"] { transform: none; }
 }
 
 /* Utilities last, so a utility class on an element beats a component class. */

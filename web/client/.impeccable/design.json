@@ -1,557 +1,438 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T09:45:04.416175+00:00",
-  "title": "Design System: Marvel Ultimate War (muw client)",
+  "generatedAt": "2026-12-07T10:11:28+00:00",
+  "title": "Design System: muw \u00b7 marvel ultimate war",
   "extensions": {
     "colorMeta": {
-      "desk": {
+      "screen": {
         "role": "neutral",
-        "displayName": "Desk Blotter",
-        "canonical": "#0e1113",
+        "displayName": "Tube Black",
+        "canonical": "#07080d",
         "tonalRamp": [
-          "oklch(15% 0.006 237.0)",
-          "oklch(25% 0.006 237.0)",
-          "oklch(36% 0.006 237.0)",
-          "oklch(47% 0.006 237.0)",
-          "oklch(58% 0.006 237.0)",
-          "oklch(70% 0.006 237.0)",
-          "oklch(82% 0.006 237.0)",
-          "oklch(95% 0.006 237.0)"
+          "#151828",
+          "#272d49",
+          "#3b436d",
+          "#505c95",
+          "#707bb2",
+          "#98a0c8",
+          "#c0c5dd",
+          "#e8eaf3"
         ]
       },
-      "desk-2": {
+      "panel": {
         "role": "neutral",
-        "displayName": "Desk Plate",
-        "canonical": "#171b1e",
+        "displayName": "Panel Navy",
+        "canonical": "#111522",
         "tonalRamp": [
-          "oklch(15% 0.008 240.3)",
-          "oklch(25% 0.008 240.3)",
-          "oklch(36% 0.008 240.3)",
-          "oklch(47% 0.008 240.3)",
-          "oklch(58% 0.008 240.3)",
-          "oklch(70% 0.008 240.3)",
-          "oklch(82% 0.008 240.3)",
-          "oklch(95% 0.008 240.3)"
+          "#141929",
+          "#252e4b",
+          "#384570",
+          "#4d5e99",
+          "#6d7eb6",
+          "#96a2ca",
+          "#bec6df",
+          "#e7eaf3"
         ]
       },
-      "desk-3": {
+      "panel-2": {
         "role": "neutral",
-        "displayName": "Desk Raised",
-        "canonical": "#20262a",
+        "displayName": "Panel Raised",
+        "canonical": "#1a2033",
         "tonalRamp": [
-          "oklch(15% 0.011 237.1)",
-          "oklch(25% 0.011 237.1)",
-          "oklch(36% 0.011 237.1)",
-          "oklch(47% 0.011 237.1)",
-          "oklch(58% 0.011 237.1)",
-          "oklch(70% 0.011 237.1)",
-          "oklch(82% 0.011 237.1)",
-          "oklch(95% 0.011 237.1)"
+          "#151929",
+          "#262f4a",
+          "#39466f",
+          "#4d5f98",
+          "#6e7fb5",
+          "#96a3ca",
+          "#bfc6de",
+          "#e7eaf3"
         ]
       },
-      "desk-line": {
+      "panel-line": {
         "role": "neutral",
-        "displayName": "Desk Hairline",
-        "canonical": "#2b3236",
+        "displayName": "Panel Line",
+        "canonical": "#2c3550",
         "tonalRamp": [
-          "oklch(15% 0.012 232.8)",
-          "oklch(25% 0.012 232.8)",
-          "oklch(36% 0.012 232.8)",
-          "oklch(47% 0.012 232.8)",
-          "oklch(58% 0.012 232.8)",
-          "oklch(70% 0.012 232.8)",
-          "oklch(82% 0.012 232.8)",
-          "oklch(95% 0.012 232.8)"
+          "#161a27",
+          "#283048",
+          "#3c486d",
+          "#516294",
+          "#7281b1",
+          "#99a4c7",
+          "#c0c8dd",
+          "#e8ebf2"
         ]
       },
-      "manila": {
+      "panel-hi": {
+        "role": "neutral",
+        "displayName": "Panel Bevel",
+        "canonical": "#3a4566",
+        "tonalRamp": [
+          "#161a27",
+          "#293048",
+          "#3d496b",
+          "#536392",
+          "#7382b0",
+          "#9aa5c6",
+          "#c1c8dc",
+          "#e8ebf2"
+        ]
+      },
+      "tile": {
+        "role": "neutral",
+        "displayName": "Tile",
+        "canonical": "#0d1120",
+        "tonalRamp": [
+          "#12172c",
+          "#202a50",
+          "#314078",
+          "#4257a3",
+          "#6377c0",
+          "#8f9dd1",
+          "#bac3e3",
+          "#e6e9f5"
+        ]
+      },
+      "fg": {
+        "role": "neutral",
+        "displayName": "Phosphor White",
+        "canonical": "#f2efe6",
+        "tonalRamp": [
+          "#282315",
+          "#4a4126",
+          "#6f613a",
+          "#97854f",
+          "#b4a36f",
+          "#c9bc97",
+          "#ded6bf",
+          "#f3f0e8"
+        ]
+      },
+      "fg-2": {
+        "role": "neutral",
+        "displayName": "Phosphor Dim",
+        "canonical": "#aab1c4",
+        "tonalRamp": [
+          "#191c24",
+          "#2e3342",
+          "#454d63",
+          "#5e6987",
+          "#7e88a5",
+          "#a2a9be",
+          "#c6cbd7",
+          "#eaecf0"
+        ]
+      },
+      "fg-3": {
+        "role": "neutral",
+        "displayName": "Phosphor Faint",
+        "canonical": "#7a8399",
+        "tonalRamp": [
+          "#1b1d23",
+          "#313540",
+          "#494f5f",
+          "#646c82",
+          "#838ba0",
+          "#a6acba",
+          "#c8ccd5",
+          "#ebecf0"
+        ]
+      },
+      "gold": {
         "role": "primary",
-        "displayName": "Folder Manila",
-        "canonical": "#d4a955",
+        "displayName": "Marquee Gold",
+        "canonical": "#f2c14e",
         "tonalRamp": [
-          "oklch(15% 0.114 82.3)",
-          "oklch(25% 0.114 82.3)",
-          "oklch(36% 0.114 82.3)",
-          "oklch(47% 0.114 82.3)",
-          "oklch(58% 0.114 82.3)",
-          "oklch(70% 0.114 82.3)",
-          "oklch(82% 0.114 82.3)",
-          "oklch(95% 0.114 82.3)"
+          "#392904",
+          "#694c08",
+          "#9d710c",
+          "#d69b10",
+          "#f0b733",
+          "#f4cb6c",
+          "#f8dfa5",
+          "#fdf3de"
         ]
       },
-      "manila-deep": {
+      "gold-deep": {
         "role": "primary",
-        "displayName": "Manila Deep",
-        "canonical": "#b48a3c",
+        "displayName": "Gold Deep",
+        "canonical": "#9a6d10",
         "tonalRamp": [
-          "oklch(15% 0.108 80.3)",
-          "oklch(25% 0.108 80.3)",
-          "oklch(36% 0.108 80.3)",
-          "oklch(47% 0.108 80.3)",
-          "oklch(58% 0.108 80.3)",
-          "oklch(70% 0.108 80.3)",
-          "oklch(82% 0.108 80.3)",
-          "oklch(95% 0.108 80.3)"
+          "#372706",
+          "#66480b",
+          "#986c10",
+          "#d09316",
+          "#eab038",
+          "#f0c670",
+          "#f6dca7",
+          "#fcf2df"
         ]
       },
-      "manila-ink": {
+      "red": {
         "role": "primary",
-        "displayName": "Manila Ink",
-        "canonical": "#3a2a10",
+        "displayName": "Marquee Red Drop",
+        "canonical": "#b3001b",
         "tonalRamp": [
-          "oklch(15% 0.046 77.5)",
-          "oklch(25% 0.046 77.5)",
-          "oklch(36% 0.046 77.5)",
-          "oklch(47% 0.046 77.5)",
-          "oklch(58% 0.046 77.5)",
-          "oklch(70% 0.046 77.5)",
-          "oklch(82% 0.046 77.5)",
-          "oklch(95% 0.046 77.5)"
-        ]
-      },
-      "paper": {
-        "role": "neutral",
-        "displayName": "Typed Paper",
-        "canonical": "#e9e4d6",
-        "tonalRamp": [
-          "oklch(15% 0.019 90.5)",
-          "oklch(25% 0.019 90.5)",
-          "oklch(36% 0.019 90.5)",
-          "oklch(47% 0.019 90.5)",
-          "oklch(58% 0.019 90.5)",
-          "oklch(70% 0.019 90.5)",
-          "oklch(82% 0.019 90.5)",
-          "oklch(95% 0.019 90.5)"
-        ]
-      },
-      "paper-2": {
-        "role": "neutral",
-        "displayName": "Paper Shade",
-        "canonical": "#ddd6c4",
-        "tonalRamp": [
-          "oklch(15% 0.025 89.2)",
-          "oklch(25% 0.025 89.2)",
-          "oklch(36% 0.025 89.2)",
-          "oklch(47% 0.025 89.2)",
-          "oklch(58% 0.025 89.2)",
-          "oklch(70% 0.025 89.2)",
-          "oklch(82% 0.025 89.2)",
-          "oklch(95% 0.025 89.2)"
-        ]
-      },
-      "paper-line": {
-        "role": "neutral",
-        "displayName": "Paper Rule",
-        "canonical": "#c4bba5",
-        "tonalRamp": [
-          "oklch(15% 0.032 88.4)",
-          "oklch(25% 0.032 88.4)",
-          "oklch(36% 0.032 88.4)",
-          "oklch(47% 0.032 88.4)",
-          "oklch(58% 0.032 88.4)",
-          "oklch(70% 0.032 88.4)",
-          "oklch(82% 0.032 88.4)",
-          "oklch(95% 0.032 88.4)"
-        ]
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Typewriter Ink",
-        "canonical": "#1c1d20",
-        "tonalRamp": [
-          "oklch(15% 0.006 271.2)",
-          "oklch(25% 0.006 271.2)",
-          "oklch(36% 0.006 271.2)",
-          "oklch(47% 0.006 271.2)",
-          "oklch(58% 0.006 271.2)",
-          "oklch(70% 0.006 271.2)",
-          "oklch(82% 0.006 271.2)",
-          "oklch(95% 0.006 271.2)"
-        ]
-      },
-      "ink-2": {
-        "role": "neutral",
-        "displayName": "Ink Secondary",
-        "canonical": "#4a4840",
-        "tonalRamp": [
-          "oklch(15% 0.013 95.4)",
-          "oklch(25% 0.013 95.4)",
-          "oklch(36% 0.013 95.4)",
-          "oklch(47% 0.013 95.4)",
-          "oklch(58% 0.013 95.4)",
-          "oklch(70% 0.013 95.4)",
-          "oklch(82% 0.013 95.4)",
-          "oklch(95% 0.013 95.4)"
-        ]
-      },
-      "ink-3": {
-        "role": "neutral",
-        "displayName": "Ink Quiet",
-        "canonical": "#625e53",
-        "tonalRamp": [
-          "oklch(15% 0.018 90.4)",
-          "oklch(25% 0.018 90.4)",
-          "oklch(36% 0.018 90.4)",
-          "oklch(47% 0.018 90.4)",
-          "oklch(58% 0.018 90.4)",
-          "oklch(70% 0.018 90.4)",
-          "oklch(82% 0.018 90.4)",
-          "oklch(95% 0.018 90.4)"
-        ]
-      },
-      "chalk": {
-        "role": "neutral",
-        "displayName": "Chalk",
-        "canonical": "#e8e4d8",
-        "tonalRamp": [
-          "oklch(15% 0.017 91.6)",
-          "oklch(25% 0.017 91.6)",
-          "oklch(36% 0.017 91.6)",
-          "oklch(47% 0.017 91.6)",
-          "oklch(58% 0.017 91.6)",
-          "oklch(70% 0.017 91.6)",
-          "oklch(82% 0.017 91.6)",
-          "oklch(95% 0.017 91.6)"
-        ]
-      },
-      "chalk-2": {
-        "role": "neutral",
-        "displayName": "Chalk Secondary",
-        "canonical": "#a39f92",
-        "tonalRamp": [
-          "oklch(15% 0.019 92.8)",
-          "oklch(25% 0.019 92.8)",
-          "oklch(36% 0.019 92.8)",
-          "oklch(47% 0.019 92.8)",
-          "oklch(58% 0.019 92.8)",
-          "oklch(70% 0.019 92.8)",
-          "oklch(82% 0.019 92.8)",
-          "oklch(95% 0.019 92.8)"
-        ]
-      },
-      "chalk-3": {
-        "role": "neutral",
-        "displayName": "Chalk Quiet",
-        "canonical": "#7d796e",
-        "tonalRamp": [
-          "oklch(15% 0.017 90.3)",
-          "oklch(25% 0.017 90.3)",
-          "oklch(36% 0.017 90.3)",
-          "oklch(47% 0.017 90.3)",
-          "oklch(58% 0.017 90.3)",
-          "oklch(70% 0.017 90.3)",
-          "oklch(82% 0.017 90.3)",
-          "oklch(95% 0.017 90.3)"
-        ]
-      },
-      "map": {
-        "role": "neutral",
-        "displayName": "Map Sheet",
-        "canonical": "#d7dbc9",
-        "tonalRamp": [
-          "oklch(15% 0.025 117.1)",
-          "oklch(25% 0.025 117.1)",
-          "oklch(36% 0.025 117.1)",
-          "oklch(47% 0.025 117.1)",
-          "oklch(58% 0.025 117.1)",
-          "oklch(70% 0.025 117.1)",
-          "oklch(82% 0.025 117.1)",
-          "oklch(95% 0.025 117.1)"
-        ]
-      },
-      "map-line": {
-        "role": "neutral",
-        "displayName": "Map Line",
-        "canonical": "#a9b19c",
-        "tonalRamp": [
-          "oklch(15% 0.031 124.2)",
-          "oklch(25% 0.031 124.2)",
-          "oklch(36% 0.031 124.2)",
-          "oklch(47% 0.031 124.2)",
-          "oklch(58% 0.031 124.2)",
-          "oklch(70% 0.031 124.2)",
-          "oklch(82% 0.031 124.2)",
-          "oklch(95% 0.031 124.2)"
-        ]
-      },
-      "map-strong": {
-        "role": "neutral",
-        "displayName": "Map Strong",
-        "canonical": "#7e8a73",
-        "tonalRamp": [
-          "oklch(15% 0.037 130.0)",
-          "oklch(25% 0.037 130.0)",
-          "oklch(36% 0.037 130.0)",
-          "oklch(47% 0.037 130.0)",
-          "oklch(58% 0.037 130.0)",
-          "oklch(70% 0.037 130.0)",
-          "oklch(82% 0.037 130.0)",
-          "oklch(95% 0.037 130.0)"
+          "#3d0009",
+          "#700011",
+          "#a80019",
+          "#e60023",
+          "#ff2445",
+          "#ff6179",
+          "#ff9ead",
+          "#ffdbe1"
         ]
       },
       "friend": {
         "role": "secondary",
-        "displayName": "Blue Force",
-        "canonical": "#2b59c3",
+        "displayName": "P1 Blue",
+        "canonical": "#3d8bff",
         "tonalRamp": [
-          "oklch(15% 0.174 263.6)",
-          "oklch(25% 0.174 263.6)",
-          "oklch(36% 0.174 263.6)",
-          "oklch(47% 0.174 263.6)",
-          "oklch(58% 0.174 263.6)",
-          "oklch(70% 0.174 263.6)",
-          "oklch(82% 0.174 263.6)",
-          "oklch(95% 0.174 263.6)"
-        ]
-      },
-      "friend-soft": {
-        "role": "secondary",
-        "displayName": "Blue Force Tint",
-        "canonical": "#c9d5f0",
-        "tonalRamp": [
-          "oklch(15% 0.040 266.5)",
-          "oklch(25% 0.040 266.5)",
-          "oklch(36% 0.040 266.5)",
-          "oklch(47% 0.040 266.5)",
-          "oklch(58% 0.040 266.5)",
-          "oklch(70% 0.040 266.5)",
-          "oklch(82% 0.040 266.5)",
-          "oklch(95% 0.040 266.5)"
+          "#00193d",
+          "#002d70",
+          "#0044a8",
+          "#005ce6",
+          "#247cff",
+          "#61a0ff",
+          "#9ec5ff",
+          "#dbeaff"
         ]
       },
       "foe": {
         "role": "secondary",
-        "displayName": "Red Force / Stamp Ink",
-        "canonical": "#c0342b",
+        "displayName": "P2 Red",
+        "canonical": "#ff4057",
         "tonalRamp": [
-          "oklch(15% 0.178 28.3)",
-          "oklch(25% 0.178 28.3)",
-          "oklch(36% 0.178 28.3)",
-          "oklch(47% 0.178 28.3)",
-          "oklch(58% 0.178 28.3)",
-          "oklch(70% 0.178 28.3)",
-          "oklch(82% 0.178 28.3)",
-          "oklch(95% 0.178 28.3)"
-        ]
-      },
-      "foe-soft": {
-        "role": "secondary",
-        "displayName": "Red Force Tint",
-        "canonical": "#f1cfc9",
-        "tonalRamp": [
-          "oklch(15% 0.039 29.7)",
-          "oklch(25% 0.039 29.7)",
-          "oklch(36% 0.039 29.7)",
-          "oklch(47% 0.039 29.7)",
-          "oklch(58% 0.039 29.7)",
-          "oklch(70% 0.039 29.7)",
-          "oklch(82% 0.039 29.7)",
-          "oklch(95% 0.039 29.7)"
+          "#3d0007",
+          "#70000e",
+          "#a80014",
+          "#e6001c",
+          "#ff243e",
+          "#ff6174",
+          "#ff9eaa",
+          "#ffdbe0"
         ]
       },
       "heal": {
         "role": "tertiary",
-        "displayName": "Field Green",
-        "canonical": "#2c7a4b",
+        "displayName": "Heal Green",
+        "canonical": "#3ddc84",
         "tonalRamp": [
-          "oklch(15% 0.107 153.7)",
-          "oklch(25% 0.107 153.7)",
-          "oklch(36% 0.107 153.7)",
-          "oklch(47% 0.107 153.7)",
-          "oklch(58% 0.107 153.7)",
-          "oklch(70% 0.107 153.7)",
-          "oklch(82% 0.107 153.7)",
-          "oklch(95% 0.107 153.7)"
+          "#09341c",
+          "#115f34",
+          "#1a8f4e",
+          "#23c26a",
+          "#45dd89",
+          "#79e7aa",
+          "#adf0cb",
+          "#e1faec"
         ]
       },
       "cc": {
         "role": "tertiary",
         "displayName": "Control Violet",
-        "canonical": "#6a44ae",
+        "canonical": "#b07cff",
         "tonalRamp": [
-          "oklch(15% 0.162 296.4)",
-          "oklch(25% 0.162 296.4)",
-          "oklch(36% 0.162 296.4)",
-          "oklch(47% 0.162 296.4)",
-          "oklch(58% 0.162 296.4)",
-          "oklch(70% 0.162 296.4)",
-          "oklch(82% 0.162 296.4)",
-          "oklch(95% 0.162 296.4)"
+          "#18003d",
+          "#2d0070",
+          "#4300a8",
+          "#5b00e6",
+          "#7b24ff",
+          "#a061ff",
+          "#c59eff",
+          "#e9dbff"
         ]
       },
-      "gold": {
+      "amber": {
         "role": "tertiary",
-        "displayName": "Leader Gold",
-        "canonical": "#e0ac2e",
+        "displayName": "Low-HP Amber",
+        "canonical": "#ffa62b",
         "tonalRamp": [
-          "oklch(15% 0.145 84.4)",
-          "oklch(25% 0.145 84.4)",
-          "oklch(36% 0.145 84.4)",
-          "oklch(47% 0.145 84.4)",
-          "oklch(58% 0.145 84.4)",
-          "oklch(70% 0.145 84.4)",
-          "oklch(82% 0.145 84.4)",
-          "oklch(95% 0.145 84.4)"
+          "#3d2400",
+          "#704100",
+          "#a86200",
+          "#e68500",
+          "#ffa324",
+          "#ffbd61",
+          "#ffd69e",
+          "#fff0db"
+        ]
+      },
+      "damage": {
+        "role": "tertiary",
+        "displayName": "Damage Red",
+        "canonical": "#ff5a5a",
+        "tonalRamp": [
+          "#3d0000",
+          "#700000",
+          "#a80000",
+          "#e60000",
+          "#ff2424",
+          "#ff6161",
+          "#ff9e9e",
+          "#ffdbdb"
         ]
       },
       "kind-hero": {
         "role": "tertiary",
-        "displayName": "Hero Teal",
-        "canonical": "#1f6f78",
+        "displayName": "Type Cyan (Hero)",
+        "canonical": "#38d6e8",
         "tonalRamp": [
-          "oklch(15% 0.075 206.0)",
-          "oklch(25% 0.075 206.0)",
-          "oklch(36% 0.075 206.0)",
-          "oklch(47% 0.075 206.0)",
-          "oklch(58% 0.075 206.0)",
-          "oklch(70% 0.075 206.0)",
-          "oklch(82% 0.075 206.0)",
-          "oklch(95% 0.075 206.0)"
+          "#063237",
+          "#0c5b65",
+          "#118997",
+          "#18bbce",
+          "#3ad6e8",
+          "#71e2ef",
+          "#a8edf5",
+          "#dff8fb"
         ]
       },
       "kind-villain": {
         "role": "tertiary",
-        "displayName": "Villain Plum",
-        "canonical": "#6b2a5c",
+        "displayName": "Type Magenta (Villain)",
+        "canonical": "#e85ac8",
         "tonalRamp": [
-          "oklch(15% 0.113 337.4)",
-          "oklch(25% 0.113 337.4)",
-          "oklch(36% 0.113 337.4)",
-          "oklch(47% 0.113 337.4)",
-          "oklch(58% 0.113 337.4)",
-          "oklch(70% 0.113 337.4)",
-          "oklch(82% 0.113 337.4)",
-          "oklch(95% 0.113 337.4)"
+          "#36072b",
+          "#620e4f",
+          "#941577",
+          "#c91ca2",
+          "#e43fbf",
+          "#ec74d1",
+          "#f3aae3",
+          "#fbe0f5"
         ]
       },
       "kind-antihero": {
         "role": "tertiary",
-        "displayName": "Anti-Hero Ochre",
-        "canonical": "#8a5a12",
+        "displayName": "Type Lime (Anti-Hero)",
+        "canonical": "#a6e04a",
         "tonalRamp": [
-          "oklch(15% 0.103 70.8)",
-          "oklch(25% 0.103 70.8)",
-          "oklch(36% 0.103 70.8)",
-          "oklch(47% 0.103 70.8)",
-          "oklch(58% 0.103 70.8)",
-          "oklch(70% 0.103 70.8)",
-          "oklch(82% 0.103 70.8)",
-          "oklch(95% 0.103 70.8)"
+          "#243409",
+          "#416010",
+          "#629019",
+          "#85c422",
+          "#a3df44",
+          "#bde878",
+          "#d6f1ac",
+          "#f0fae1"
         ]
       }
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Stencil Display",
-        "purpose": "Menu cover title only."
+        "displayName": "Display",
+        "purpose": "READY? / FIGHT!, verdict, menu wordmark; usually marquee gold."
       },
       "headline": {
-        "displayName": "Stencil Headline",
-        "purpose": "Mode names, champion names on files, leader power names, verdict stamps."
-      },
-      "numeral": {
-        "displayName": "Stencil Numeral",
-        "purpose": "Stat values and floating hit numbers; tabular."
+        "displayName": "Headline",
+        "purpose": "Route titles, mode names, champion names in detail (14 to 24px)."
       },
       "title": {
-        "displayName": "Archivo Title",
-        "purpose": "Champion names in the top bar and file rows, ability names."
-      },
-      "body": {
-        "displayName": "Typed Body",
-        "purpose": "Descriptions, hints, log lines, ability costs."
-      },
-      "ui": {
-        "displayName": "Archivo UI",
-        "purpose": "Body default for chrome."
+        "displayName": "Title",
+        "purpose": "Push-button labels and panel section titles (10 to 12px)."
       },
       "label": {
-        "displayName": "Condensed Label",
-        "purpose": "Section headings, stat captions, status tags; buttons use the same voice at 0.8125rem."
+        "displayName": "Label",
+        "purpose": "Type tags, stat labels, status chips (8px; kbd 7px)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Everything a player reads; VT323 16 to 24px, tabular numerals."
+      },
+      "field": {
+        "displayName": "Field",
+        "purpose": "Text input value, VT323 24px."
       }
     },
     "shadows": [
       {
-        "name": "lift-1",
-        "value": "0 1px 2px rgba(0,0,0,0.45), 0 6px 16px -8px rgba(0,0,0,0.6)",
-        "purpose": "Typed paper sheets."
+        "name": "panel-bevel",
+        "value": "inset 2px 2px 0 #3a4566, inset -2px -2px 0 #05070d, 0 4px 0 #000",
+        "purpose": "Standard cabinet panel."
       },
       {
-        "name": "lift-2",
-        "value": "0 2px 4px rgba(0,0,0,0.4), 0 18px 40px -14px rgba(0,0,0,0.75)",
-        "purpose": "Manila folders and the map sheet (manila adds inset 0 1px 0 rgba(255,255,255,0.25))."
+        "name": "panel-lit-ring",
+        "value": "inset 0 0 0 2px #000, 0 0 0 2px #000, 0 0 0 4px #b3001b, 0 0 0 6px #000",
+        "purpose": "Gold-bordered featured panel; one per view."
       },
       {
-        "name": "chit",
-        "value": "0 1px 1px rgba(0,0,0,0.35), 0 4px 10px -4px rgba(0,0,0,0.5)",
-        "purpose": "Unit chits on the map."
+        "name": "bezel-well",
+        "value": "inset 0 0 0 2px #2c3550",
+        "purpose": "Trays and rails that are chrome, not cards."
       },
       {
-        "name": "chit-active",
-        "value": "0 0 0 3px var(--manila), 0 10px 20px -6px rgba(0,0,0,0.6)",
-        "purpose": "The acting chit, with translateY(-3%)."
+        "name": "button-lip",
+        "value": "inset 2px 2px 0 rgba(255,255,255,0.16), inset -2px -2px 0 rgba(0,0,0,0.35), 0 4px 0 #000",
+        "purpose": "Push button at rest; becomes inset 2px 2px 0 rgba(0,0,0,0.3), 0 1px 0 #000 on press."
       },
       {
-        "name": "sheet",
-        "value": "0 -12px 40px -10px rgba(0,0,0,0.7)",
-        "purpose": "Bottom sheets."
+        "name": "gold-state-glow",
+        "value": "0 0 0 2px #000, 0 0 14px rgba(242,193,78,0.45)",
+        "purpose": "Active unit, queued intent, target cells."
       },
       {
-        "name": "armed",
-        "value": "0 0 0 2px var(--manila)",
-        "purpose": "Queued-intent button ring."
+        "name": "marquee-drop",
+        "value": "0 0.12em 0 #b3001b, 0 0 18px rgba(242,193,78,0.35)",
+        "purpose": "text-shadow for gold marquee text (small: 0 2px 0 #b3001b)."
+      },
+      {
+        "name": "crt-overlay",
+        "value": "repeating-linear-gradient(to bottom, rgba(0,0,0,.16) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.45) 100%)",
+        "purpose": "Fixed, pointer-events none, z 100; removed under prefers-reduced-transparency and prefers-contrast: more."
       }
     ],
     "motion": [
       {
         "name": "ease-out",
         "value": "cubic-bezier(0.23, 1, 0.32, 1)",
-        "purpose": "Entrances, feedback, presses, turn banner."
+        "purpose": "Presses, pops, floaters, banners, HP drain."
       },
       {
         "name": "ease-in-out",
         "value": "cubic-bezier(0.77, 0, 0.175, 1)",
-        "purpose": "Unit travel across the map (240ms transform transition, interruptible)."
+        "purpose": "Unit travel (220ms interruptible transform transition)."
       },
       {
         "name": "ease-drawer",
         "value": "cubic-bezier(0.32, 0.72, 0, 1)",
-        "purpose": "Bottom sheet slide (320ms); drag-to-dismiss."
+        "purpose": "Bottom sheets; drag handle to dismiss."
       },
       {
         "name": "press",
-        "value": "120ms ease-out, scale(0.97)",
-        "purpose": "Button press feedback."
+        "value": "100ms translateY(3px)",
+        "purpose": "Push-button press."
       },
       {
         "name": "hit",
-        "value": "shake 260ms + wash 420ms + floater 820ms, ease-out",
-        "purpose": "One-shot hit feedback, re-keyed per hit."
+        "value": "240ms shake + 380ms wash + 820ms floater",
+        "purpose": "Damage feedback on a unit."
       },
       {
-        "name": "stamp-in",
-        "value": "260ms ease-out, scale 1.35 to 1",
-        "purpose": "K.O., hotseat handoff, verdict."
+        "name": "ko-pop",
+        "value": "260ms popIn",
+        "purpose": "Gold K.O. over a ghost chit; also verdict."
       },
       {
-        "name": "ko-ghost",
-        "value": "flashOut 500ms ease-out after 700ms",
-        "purpose": "Removed champion lingers with a K.O. stamp, then fades."
+        "name": "ready-fight",
+        "value": "700ms",
+        "purpose": "READY? then FIGHT!, once per match."
       },
       {
-        "name": "turn-banner",
-        "value": "200ms ease-out, opacity + blur(4px) crossfade",
-        "purpose": "Turn handoff in the top bar."
+        "name": "handoff-banner",
+        "value": "900ms",
+        "purpose": "Side-coloured strip when control changes sides."
       },
       {
-        "name": "target-in",
-        "value": "160ms ease-out, scale 0.92 to 1",
-        "purpose": "Target squares and direction buttons."
+        "name": "attract-blink",
+        "value": "1.1s steps(1) infinite",
+        "purpose": "PRESS START / CONTINUE?."
       },
       {
         "name": "reduced-motion",
         "value": "prefers-reduced-motion: reduce",
-        "purpose": "Drops travel, shake, lift and scale-ins; keeps fades."
+        "purpose": "Drops travel, shake, lift, blink, pops and press travel; keeps fades."
       }
     ],
     "breakpoints": [
@@ -560,144 +441,161 @@
         "value": "640px"
       },
       {
-        "name": "md",
-        "value": "768px"
-      },
-      {
         "name": "lg",
-        "value": "1024px"
+        "value": "1024px",
+        "purpose": "kbd hints shown at and above, fine pointer only"
       }
     ]
   },
   "components": [
     {
-      "name": "Primary Button",
+      "name": "Push Button",
       "kind": "button",
-      "refersTo": "button-primary",
-      "description": "The one forward action per view (End turn, Ready).",
-      "html": "<button class=\"ds-btn ds-btn-primary\">End turn</button>",
-      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:0.5rem; min-height:44px; padding:0 1rem; border:1px solid var(--desk-line,#2b3236); border-radius:4px; background:var(--desk-3,#20262a); color:var(--chalk,#e8e4d8); font-family:Archivo,system-ui,sans-serif; font-stretch:80%; font-weight:700; font-size:0.8125rem; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; transition:transform 120ms cubic-bezier(0.23,1,0.32,1), background-color 150ms ease, border-color 150ms ease; } .ds-btn:active { transform:scale(0.97); } .ds-btn:focus-visible { outline:2px solid #d4a955; outline-offset:2px; } .ds-btn-primary { background:#d4a955; color:#3a2a10; border-color:#d4a955; } .ds-btn-primary:hover { background:#dfb664; border-color:#dfb664; }"
+      "refersTo": "button",
+      "description": "Default arcade push button: bevel, black edge, 4px lip, presses down 3px.",
+      "html": "<button class=\"ds-btn\">Attack</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid #000;border-radius:0;background:var(--panel-2,#1a2033);color:var(--fg,#f2efe6);font-family:'Press Start 2P',monospace;text-transform:uppercase;font-size:10px;line-height:1.3;cursor:pointer;box-shadow:inset 2px 2px 0 rgba(255,255,255,.16),inset -2px -2px 0 rgba(0,0,0,.35),0 4px 0 #000;transition:transform 100ms cubic-bezier(.23,1,.32,1),box-shadow 100ms cubic-bezier(.23,1,.32,1)}.ds-btn:hover{filter:brightness(1.15)}.ds-btn:focus-visible{outline:2px solid var(--gold,#f2c14e);outline-offset:2px}.ds-btn:active{transform:translateY(3px);box-shadow:inset 2px 2px 0 rgba(0,0,0,.3),0 1px 0 #000}"
     },
     {
-      "name": "Ink Button",
+      "name": "Primary Push Button",
       "kind": "button",
-      "refersTo": "button-ink",
-      "description": "Primary action on paper or manila (New match, Create room).",
-      "html": "<button class=\"ds-btn-ink\">New match</button>",
-      "css": ".ds-btn-ink { display:inline-flex; align-items:center; min-height:44px; padding:0 1rem; border:1px solid #1c1d20; border-radius:4px; background:#1c1d20; color:#e9e4d6; font-family:Archivo,system-ui,sans-serif; font-stretch:80%; font-weight:700; font-size:0.8125rem; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; transition:transform 120ms cubic-bezier(0.23,1,0.32,1); } .ds-btn-ink:active { transform:scale(0.97); } .ds-btn-ink:focus-visible { outline:2px solid #d4a955; outline-offset:2px; }"
+      "refersTo": "button-primary",
+      "description": "Gold push button for the one forward action (END TURN, START MATCH).",
+      "html": "<button class=\"ds-btn-primary\">End turn</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:2px solid #000;border-radius:0;background:var(--gold,#f2c14e);color:#1a1205;font-family:'Press Start 2P',monospace;text-transform:uppercase;font-size:10px;line-height:1.3;cursor:pointer;box-shadow:inset 2px 2px 0 rgba(255,255,255,.16),inset -2px -2px 0 rgba(0,0,0,.35),0 4px 0 #000;transition:transform 100ms cubic-bezier(.23,1,.32,1),box-shadow 100ms cubic-bezier(.23,1,.32,1)}.ds-btn-primary:hover{filter:brightness(1.15)}.ds-btn-primary:focus-visible{outline:2px solid var(--gold,#f2c14e);outline-offset:2px}.ds-btn-primary:active{transform:translateY(3px);box-shadow:inset 2px 2px 0 rgba(0,0,0,.3),0 1px 0 #000}"
+    },
+    {
+      "name": "Queued Intent Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "A pressed Move / Attack / aimed ability stays lit until resolved or cancelled.",
+      "html": "<button class=\"ds-btn-lit\">Move</button>",
+      "css": ".ds-btn-lit{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:2px solid var(--gold,#f2c14e);border-radius:0;background:#2a220c;color:var(--gold,#f2c14e);font-family:'Press Start 2P',monospace;text-transform:uppercase;font-size:10px;cursor:pointer;transform:translateY(2px);box-shadow:0 0 0 2px #000,0 0 14px rgba(242,193,78,.45),inset 0 0 0 2px rgba(242,193,78,.25)}.ds-btn-lit:focus-visible{outline:2px solid var(--gold,#f2c14e);outline-offset:2px}"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "Secondary action on the desk (Back, Surrender, icon buttons).",
-      "html": "<button class=\"ds-btn-ghost\">Surrender</button>",
-      "css": ".ds-btn-ghost { display:inline-flex; align-items:center; min-height:44px; padding:0 1rem; border:1px solid #2b3236; border-radius:4px; background:transparent; color:#e8e4d8; font-family:Archivo,system-ui,sans-serif; font-stretch:80%; font-weight:700; font-size:0.8125rem; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; transition:transform 120ms cubic-bezier(0.23,1,0.32,1), border-color 150ms ease; } .ds-btn-ghost:hover { border-color:#7d796e; } .ds-btn-ghost:active { transform:scale(0.97); } .ds-btn-ghost:focus-visible { outline:2px solid #d4a955; outline-offset:2px; }"
+      "description": "Lipless secondary action (MENU, TRY AGAIN, close).",
+      "html": "<button class=\"ds-btn-ghost\">Menu</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:2px solid transparent;border-radius:0;background:transparent;color:var(--fg,#f2efe6);font-family:'Press Start 2P',monospace;text-transform:uppercase;font-size:10px;cursor:pointer;box-shadow:inset 0 0 0 2px var(--panel-line,#2c3550)}.ds-btn-ghost:hover{filter:brightness(1.15)}.ds-btn-ghost:focus-visible{outline:2px solid var(--gold,#f2c14e);outline-offset:2px}.ds-btn-ghost:active{transform:translateY(1px);box-shadow:inset 0 0 0 2px var(--panel-hi,#3a4566)}"
     },
     {
-      "name": "Armed Intent Button",
-      "kind": "button",
-      "refersTo": "button-armed",
-      "description": "A queued Move, Attack or aimed ability stays visibly armed.",
-      "html": "<button class=\"ds-btn-armed\">Move <span>1 AP</span></button>",
-      "css": ".ds-btn-armed { display:inline-flex; flex-direction:column; align-items:center; justify-content:center; min-height:52px; padding:0 1rem; border:1px solid #d4a955; border-radius:4px; background:#e9e4d6; color:#1c1d20; box-shadow:0 0 0 2px #d4a955; font-family:Archivo,system-ui,sans-serif; font-stretch:80%; font-weight:700; font-size:0.8125rem; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; } .ds-btn-armed span { font-family:'Courier Prime',monospace; font-weight:400; font-size:0.7rem; letter-spacing:0; } .ds-btn-armed:focus-visible { outline:2px solid #d4a955; outline-offset:2px; }"
-    },
-    {
-      "name": "Form-line Field",
+      "name": "Room Code Field",
       "kind": "input",
       "refersTo": "field",
-      "description": "Text typed onto a form line on manila.",
-      "html": "<div class=\"ds-field-wrap\"><label class=\"ds-field-label\">Your name</label><input class=\"ds-field\" placeholder=\"Guest\" /></div>",
-      "css": ".ds-field-wrap { background:#d4a955; padding:16px; border-radius:4px; max-width:22rem; } .ds-field-label { display:block; font-family:Archivo,system-ui,sans-serif; font-stretch:75%; font-weight:650; font-size:0.6875rem; letter-spacing:0.08em; text-transform:uppercase; color:#3a2a10; } .ds-field { width:100%; min-height:44px; padding:0.5rem 0.25rem; border:0; border-bottom:1.5px solid #3a2a10; border-radius:0; background:transparent; color:#3a2a10; font-family:'Courier Prime','Courier New',monospace; font-weight:700; font-size:1.125rem; } .ds-field::placeholder { color:rgba(58,42,16,0.55); } .ds-field:focus { outline:none; border-bottom-color:#c0342b; }"
+      "description": "Tube-black well, VT323 24px, gold caret and focus border.",
+      "html": "<input class=\"ds-field\" placeholder=\"ROOM CODE\">",
+      "css": ".ds-field{width:100%;min-height:44px;padding:4px 10px;border:2px solid var(--panel-line,#2c3550);border-radius:0;background:#05060a;color:var(--fg,#f2efe6);font-family:VT323,monospace;font-size:24px;caret-color:var(--gold,#f2c14e)}.ds-field::placeholder{color:var(--fg-3,#7a8399)}.ds-field:focus{outline:none;border-color:var(--gold,#f2c14e)}"
     },
     {
-      "name": "Mode Index",
-      "kind": "nav",
-      "refersTo": "surface-paper",
-      "description": "One paper sheet with a ruled row per mode; the primary row is manila.",
-      "html": "<nav class=\"ds-index\"><a class=\"ds-index-primary\" href=\"#\"><span><b>Versus Computer</b><i>Play solo against the computer.</i></span><span class=\"ds-disc\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></span></a><a class=\"ds-index-row\" href=\"#\"><b>Hotseat</b><i>One device, pass it over.</i></a></nav>",
-      "css": ".ds-index { background:#e9e4d6; color:#1c1d20; border-radius:3px; overflow:hidden; box-shadow:0 1px 2px rgba(0,0,0,0.45),0 6px 16px -8px rgba(0,0,0,0.6); max-width:30rem; } .ds-index a { display:flex; align-items:center; gap:1rem; padding:1.25rem 1.5rem; text-decoration:none; color:inherit; transition:background-color 150ms ease; } .ds-index b { display:block; font-family:'Big Shoulders Stencil Display',Impact,sans-serif; font-weight:800; text-transform:uppercase; font-size:2rem; line-height:0.92; } .ds-index i { display:block; font-style:normal; font-family:'Courier Prime',monospace; font-size:0.9rem; margin-top:0.25rem; } .ds-index-primary { background:#d4a955; color:#3a2a10 !important; justify-content:space-between; } .ds-index-row { display:block !important; border-top:1px dashed #c4bba5; } .ds-index-row:hover { background:#ddd6c4; } .ds-disc { width:48px; height:48px; flex-shrink:0; border-radius:50%; background:#1c1d20; color:#e9e4d6; display:flex; align-items:center; justify-content:center; transition:transform 200ms cubic-bezier(0.23,1,0.32,1); } .ds-index-primary:hover .ds-disc { transform:translateX(4px); } .ds-index a:focus-visible { outline:2px solid #d4a955; outline-offset:-2px; }"
+      "name": "Type Tag",
+      "kind": "chip",
+      "refersTo": "kind-tag",
+      "description": "Champion type in cyan / magenta / lime; never blue or red.",
+      "html": "<span class=\"ds-tag\" style=\"background:#38d6e8\">Hero</span> <span class=\"ds-tag\" style=\"background:#e85ac8\">Villain</span> <span class=\"ds-tag\" style=\"background:#a6e04a\">Anti-Hero</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;padding:4px 6px;color:#000;font-family:'Press Start 2P',monospace;text-transform:uppercase;font-size:8px;line-height:1;letter-spacing:.02em;box-shadow:0 0 0 2px #000;margin-right:6px}"
+    },
+    {
+      "name": "Cabinet Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Bevelled black-edged panel; the lit variant gets a gold frame and red ring (one per view).",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-h\">2 Players <span style=\"color:#3d8bff\">Hotseat</span></div><p>One device. The screen hides between turns.</p></div><div class=\"ds-panel-hi\"><div class=\"ds-h\">1 Player <span style=\"color:#f2c14e\">VS CPU</span></div><p>The computer picks its own team.</p></div>",
+      "css": ".ds-panel,.ds-panel-hi{padding:16px;margin:12px;color:var(--fg,#f2efe6);font-family:VT323,monospace;font-size:20px;line-height:1.1}.ds-panel p,.ds-panel-hi p{margin:8px 0 0;color:var(--fg-2,#aab1c4)}.ds-h{font-family:'Press Start 2P',monospace;text-transform:uppercase;font-size:14px;line-height:1.4}.ds-panel{background:var(--panel,#111522);border:2px solid #000;box-shadow:inset 2px 2px 0 var(--panel-hi,#3a4566),inset -2px -2px 0 #05070d,0 4px 0 #000}.ds-panel-hi{background:#17150f;border:2px solid var(--gold,#f2c14e);box-shadow:inset 0 0 0 2px #000,0 0 0 2px #000,0 0 0 4px var(--red,#b3001b),0 0 0 6px #000}"
     },
     {
       "name": "Unit Chit",
       "kind": "custom",
-      "description": "Paper unit token on the map, bordered and banded in the side colour, with kind tab, AP and health bar.",
-      "html": "<div class=\"ds-map\"><div class=\"ds-chit\" data-side=\"friend\"><div class=\"ds-band\"><span class=\"ds-kind\">H</span><span>7AP</span></div><div class=\"ds-photo\"></div><div class=\"ds-hp\"><i style=\"transform:scaleX(0.8)\"></i></div></div><div class=\"ds-chit\" data-side=\"foe\"><div class=\"ds-band\"><span class=\"ds-kind ds-kind-v\">V</span><span>5AP</span></div><div class=\"ds-photo\"></div><div class=\"ds-hp\" data-low=\"true\"><i style=\"transform:scaleX(0.25)\"></i></div></div></div>",
-      "css": ".ds-map { display:flex; gap:12px; padding:16px; background:#d7dbc9; border-radius:2px; } .ds-chit { position:relative; width:96px; height:96px; border-radius:4px; background:#e9e4d6; border:2px solid var(--side); overflow:hidden; box-shadow:0 1px 1px rgba(0,0,0,0.35),0 4px 10px -4px rgba(0,0,0,0.5); cursor:pointer; transition:box-shadow 200ms cubic-bezier(0.23,1,0.32,1), transform 200ms cubic-bezier(0.23,1,0.32,1); } .ds-chit[data-side=friend] { --side:#2b59c3; } .ds-chit[data-side=foe] { --side:#c0342b; } .ds-chit:hover { box-shadow:0 0 0 3px #d4a955,0 10px 20px -6px rgba(0,0,0,0.6); transform:translateY(-3%); } .ds-band { position:absolute; inset:0 0 auto 0; height:14%; min-height:12px; display:flex; align-items:center; justify-content:space-between; padding:0 5%; background:var(--side); color:#fff; font-family:'Big Shoulders Stencil Display',Impact,sans-serif; font-weight:800; font-size:0.7rem; } .ds-kind { background:#1f6f78; padding:0 3px; border-radius:2px; font-family:Archivo,sans-serif; font-size:0.55rem; } .ds-kind-v { background:#6b2a5c; } .ds-photo { position:absolute; inset:13% 6% 20%; } .ds-hp { position:absolute; left:5%; right:5%; bottom:6%; height:9%; min-height:5px; border-radius:1px; background:rgba(28,29,32,0.18); overflow:hidden; } .ds-hp > i { position:absolute; inset:0; background:#1c1d20; transform-origin:left center; transition:transform 320ms cubic-bezier(0.23,1,0.32,1); } .ds-hp[data-low=true] > i { background:#c0342b; }"
+      "refersTo": "chit-friend",
+      "description": "Arena unit: side band, sprite, segmented 10-step HP bar in side colour.",
+      "html": "<div class=\"ds-chit\" style=\"--side:#3d8bff\"><div class=\"ds-band\"><span>H</span><span>6AP</span></div><div class=\"ds-hp\"><i style=\"width:70%\"></i></div></div><div class=\"ds-chit\" style=\"--side:#ff4057\"><div class=\"ds-band\"><span>V</span><span>5AP</span></div><div class=\"ds-hp\"><i style=\"width:22%;background:#ffa62b\"></i></div></div>",
+      "css": ".ds-chit{display:inline-block;position:relative;width:96px;height:96px;margin:8px;background:#151b2e;border:2px solid #000;box-shadow:inset 0 0 0 2px var(--side),0 3px 0 #000;transition:transform 160ms cubic-bezier(.23,1,.32,1),box-shadow 160ms cubic-bezier(.23,1,.32,1)}.ds-chit:hover{box-shadow:inset 0 0 0 2px #f2c14e,0 0 0 2px #f2c14e,0 0 16px rgba(242,193,78,.55),0 3px 0 #000;transform:translateY(-4%)}.ds-band{position:absolute;inset:0 0 auto 0;height:15px;display:flex;justify-content:space-between;align-items:center;padding:0 6px;background:var(--side);color:#fff;font-family:'Press Start 2P',monospace;font-size:7px}.ds-hp{position:absolute;left:7%;right:7%;bottom:6%;height:8px;background:#04050a;box-shadow:0 0 0 1px #000;overflow:hidden}.ds-hp i{position:absolute;inset:1px auto 1px 1px;background:var(--side)}.ds-hp::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(to right,transparent 0,transparent calc(10% - 1px),#04050a calc(10% - 1px),#04050a 10%)}"
     },
     {
-      "name": "Rubber Stamp",
+      "name": "Marquee Title",
       "kind": "custom",
-      "description": "Rotated stencil verdict stamp; red by default. K.O., handoff and verdict only.",
-      "html": "<div class=\"ds-stamp-ground\"><span class=\"ds-stamp\">Mission failed</span></div>",
-      "css": ".ds-stamp-ground { background:#d4a955; padding:32px; border-radius:4px; } .ds-stamp { display:inline-block; padding:0.15em 0.5em 0.1em; border:2.5px solid currentColor; border-radius:3px; font-family:'Big Shoulders Stencil Display',Impact,sans-serif; font-weight:900; font-size:3rem; letter-spacing:0.06em; line-height:1; text-transform:uppercase; color:#c0342b; transform:rotate(-6deg); animation:ds-stamp-in 260ms cubic-bezier(0.23,1,0.32,1) both; } @keyframes ds-stamp-in { 0% { opacity:0; transform:scale(1.35) rotate(-6deg); } 60% { opacity:1; transform:scale(0.97) rotate(-6deg); } 100% { opacity:1; transform:scale(1) rotate(-6deg); } } @media (prefers-reduced-motion: reduce) { .ds-stamp { animation:none; } }"
-    },
-    {
-      "name": "Kind Tab",
-      "kind": "chip",
-      "refersTo": "kind-tab",
-      "description": "Champion type as a small file tab: teal Hero, plum Villain, ochre Anti-Hero.",
-      "html": "<span class=\"ds-tab\" style=\"background:#1f6f78\">Hero</span> <span class=\"ds-tab\" style=\"background:#6b2a5c\">Villain</span> <span class=\"ds-tab\" style=\"background:#8a5a12\">Anti-Hero</span>",
-      "css": ".ds-tab { display:inline-flex; align-items:center; padding:3px 6px; border-radius:2px; color:#fff; font-family:Archivo,system-ui,sans-serif; font-stretch:75%; font-weight:650; font-size:0.6rem; line-height:1; letter-spacing:0.08em; text-transform:uppercase; }"
+      "refersTo": "display",
+      "description": "Gold pixel text with a hard red drop: logo, K.O., FIGHT!.",
+      "html": "<div class=\"ds-marquee\">K.O.</div>",
+      "css": ".ds-marquee{font-family:'Press Start 2P',monospace;font-size:32px;line-height:1.3;color:var(--gold,#f2c14e);text-shadow:0 .12em 0 var(--red,#b3001b),0 0 18px rgba(242,193,78,.35);animation:ds-pop 260ms cubic-bezier(.23,1,.32,1) both}@keyframes ds-pop{0%{opacity:0;transform:scale(1.4)}60%{opacity:1;transform:scale(.96)}100%{opacity:1;transform:scale(1)}}@media (prefers-reduced-motion:reduce){.ds-marquee{animation:none}}"
     }
   ],
   "narrative": {
-    "northStar": "The Field Dossier",
-    "overview": "Every match is an operation run from a file on a dark desk. The desk is the ground (charcoal blotter with one pool of lamp light); documents sit on it: manila folder stock for the things you act on, typed paper for the things you read, a gridded map sheet for the board, and rubber-stamp ink for state. Chrome that is not a document (top bar, action tray, sheets) is a plain raised plate on the desk.\n\nDensity is operational: the match screen shows board, both squads, turn order, log and the active file at once on desktop, and folds the side columns into a bottom sheet on narrow screens. Sprites are the only raster content and stay pixel-crisp. The thesis rejects the dark-neon esports panel: no glow, no gradients on controls, no neon accents.",
+    "northStar": "The Cabinet",
+    "overview": "**Creative North Star: \"The Cabinet\"**\n\nEvery screen is the arcade cabinet's CRT: the menu is attract mode, the draft is character select, the match is the fight. A black tube with a faint blue phosphor bloom, chunky 2px black-edged bevelled panels, a gold marquee voice with a hard red drop, and pixel-crisp chibi sprites as the content. Density is high and game-like; nothing floats, everything sits in a framed panel, well, or tile.\n\nThe world refuses both the flat web-app dashboard and a lazy pixel-font reskin. Pixel type is rationed to short labels; anything read runs in a CRT terminal face. Side identity (blue for the viewer, red for the opponent) is the strongest colour signal and nothing else may borrow it.\n\nMotion is cabinet motion: stepped blinks, hard pops, push-button presses, units that slide and retarget, and one READY? / FIGHT! per match. All of it uses three Emil Kowalski curves and collapses to fades under reduced motion.",
     "keyCharacteristics": [
-      "Three materials over one ground: manila, paper, map sheet on the desk; plates for non-document chrome.",
-      "Stencil for names and verdicts, typewriter for data and prose, condensed Archivo for UI labels and buttons.",
-      "Sides own blue and red; red is also the stamp ink and always means harm or a hostile.",
-      "Paper is lifted by soft contact shadows; nothing glows.",
-      "Motion is short, interruptible, and tied to game events."
+      "CRT screen: scanline + vignette overlay above everything, input-transparent.",
+      "Two faces with strict jobs: Press Start 2P labels, VT323 reading.",
+      "Gold-with-red-drop marquee voice for titles, K.O. and FIGHT!.",
+      "Viewer is always blue, opponent always red.",
+      "Square corners, 2px black edges, bevels and a 4px black lip.",
+      "Pixelated sprites at every size."
     ],
     "rules": [
       {
-        "name": "The Map Convention Rule",
-        "body": "Blue is friendly, red is hostile, always relative to the viewer. No other element may use blue or red as a decorative or categorical colour.",
+        "name": "The Viewer Is Blue Rule",
+        "body": "In online and AI matches the viewer's team is blue and the opponent red. Hotseat is the exception: both players share one screen, so colour follows the seat (P1 always blue, P2 always red, via `fixedSides`) on the board, strips, turn pill, handoff banner, files and the pass screen, while the board still flips so the player in control sits at the bottom.",
         "section": "colors"
       },
       {
-        "name": "The Red Means Harm Rule",
-        "body": "Red ink appears only for hostiles, damage, targeting, danger actions, failure stamps and errors. If it is red, it hurts or it is the enemy.",
+        "name": "The Sides Own Blue And Red Rule",
+        "body": "Blue and red mean side and nothing else. That is why type tags are cyan, magenta and lime; any new category colour must avoid both hues.",
         "section": "colors"
       },
       {
-        "name": "The Kind Tab Deviation Rule",
-        "body": "Champion type uses teal / plum / ochre, not the contract's cobalt / red / violet, because blue and red were already owned by sides. Keep type colours out of the blue and red families.",
+        "name": "The One Meaning Per Neon Rule",
+        "body": "Green heals, violet controls, damage red harms, amber warns low HP. Do not reuse a neon decoratively.",
         "section": "colors"
       },
       {
-        "name": "The Three Voices Rule",
-        "body": "Stencil names things, typewriter reports things, Archivo operates things. Do not set prose in stencil or buttons in typewriter.",
+        "name": "The Short Label Rule",
+        "body": "Press Start 2P is for short uppercase labels and numbers only, never a sentence. If it wraps past two lines, it belongs in VT323.",
         "section": "typography"
       },
       {
-        "name": "The Touch Parity Rule",
-        "body": "Every target is at least 44px (36px for the small button variant), nothing is hover-only (tap opens a champion's file in a sheet), and keyboard hints (`kbd`) are hidden on coarse pointers or below 1024px.",
-        "section": "layout"
+        "name": "The Pixel Grid Rule",
+        "body": "Press Start 2P sizes stay small and stepped (7, 8, 10, 12, 14, 16, 18, 24px at fixed breakpoints; fluid clamps only for display words). The face is drawn on 8px: prefer 8 / 16 / 24px for new labels.",
+        "section": "typography"
       },
       {
-        "name": "The Paper Lifts, Plates Sit Rule",
-        "body": "Documents get a lift shadow; plates (desk chrome) get only a 1px desk-line border.",
+        "name": "The Marquee Voice Rule",
+        "body": "Gold text with a hard red drop (0.12em large, 2px small, plus a soft gold glow on large) is reserved for titles, K.O., FIGHT! and the logo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lip Is Travel Rule",
+        "body": "The black bottom lip exists so the press can consume it: buttons translate down 3px (2px for direction buttons) as the lip shrinks. A lip on something that cannot be pressed or is not a raised panel is wrong.",
+        "section": "elevation"
+      },
+      {
+        "name": "The One Lit Panel Rule",
+        "body": "At most one gold-framed, red-ringed panel per view.",
+        "section": "elevation"
+      },
+      {
+        "name": "The CRT Overlay Rule",
+        "body": "Scanlines (1px dark every 3px) and vignette sit above all content with no pointer events, and are removed under prefers-reduced-transparency and prefers-contrast: more.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do put actionable things on manila, readable things on paper, the board on the map sheet, and chrome on desk plates.",
-      "Do colour by side with friend blue and foe red, relative to the viewer.",
-      "Do set data, costs and log lines in Courier Prime, and all numbers tabular.",
-      "Do keep every target at 44px or more and give every hover reveal a tap equivalent.",
-      "Do use the three ease tokens and keep event animations one-shot and under ~850ms.",
-      "Do keep sprites `image-rendering: pixelated`."
+      "**Do** set every sentence in VT323 and keep Press Start 2P to short uppercase labels and numbers.",
+      "**Do** colour the viewer's side P1 blue and the opponent P2 red on every surface, including hotseat after the handoff.",
+      "**Do** give every raised object a 2px black edge, square corners and a bevel; give pressable ones the 4px lip and a translateY press.",
+      "**Do** keep sprites pixelated at every size.",
+      "**Do** keep all targets at 44px or more on touch, all state reachable without hover, and names wrapping rather than truncating at 390px.",
+      "**Do** use only the three motion curves, and make every animation degrade to a fade under reduced motion.",
+      "**Do** remove the CRT overlay under reduced transparency and increased contrast."
     ],
     "donts": [
-      "Don't use blue or red for champion type, categories or decoration; type uses teal, plum and ochre.",
-      "Don't use red for anything that is not harm, a hostile, danger or failure.",
-      "Don't add glows, neon accents, or gradient-filled controls (the esports panel the world rejects).",
-      "Don't stamp routine states; stamps are for K.O., handoff and the verdict.",
-      "Don't show keyboard hints on touch or narrow screens.",
-      "Don't animate unit travel with keyframes or JS tweens that cannot be interrupted."
+      "**Don't** use blue or red for anything but sides (type tags, categories, decoration).",
+      "**Don't** set paragraphs, descriptions or log lines in Press Start 2P.",
+      "**Don't** round corners or use soft ambient drop shadows; depth is bevel, edge and lip.",
+      "**Don't** light more than one gold-and-red panel per view or use the marquee voice for body text.",
+      "**Don't** smooth or scale sprites with interpolation.",
+      "**Don't** block input with banners, pops or READY? / FIGHT!, or replay the intro mid-match.",
+      "**Don't** use Marvel logos or official branding; the gold MARVEL wordmark is pixel type, not a logo asset."
     ]
   }
 }

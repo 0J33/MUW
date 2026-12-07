@@ -9,7 +9,7 @@ import { SettingsCog } from '../Settings/SettingsCog.js';
 import { Sheet } from '../ui/Sheet.js';
 import { useSfx } from '../../hooks/useSfx.js';
 import { LEADER_POWERS } from '../leader/leaderPowers.js';
-import { portraitUrl } from '../dossier/copy.js';
+import { portraitUrl, score } from '../dossier/copy.js';
 import { MenuDotsIcon, StarIcon } from '../icons/Icons.js';
 
 type Intent =
@@ -30,7 +30,7 @@ export interface MatchActions {
 interface LogEntry { id: number; text: string; tone: 'info' | 'damage' | 'heal' | 'effect' | 'turn' | 'leader' }
 
 export function MatchView({
-  state, viewerUserId, actions, headerExtra, modeLabel, opponentLabel, onRematch, neutralVerdict, selfLabel,
+  state, viewerUserId, actions, headerExtra, modeLabel, opponentLabel, onRematch, neutralVerdict, selfLabel, fixedSides,
 }: {
   state: GameStateView;
   viewerUserId: string;
@@ -44,6 +44,8 @@ export function MatchView({
   neutralVerdict?: boolean;
   // Label for the viewer's own strip ("You" unless the seat is shared).
   selfLabel?: string;
+  // Hotseat: colour by seat (P1 blue, P2 red) instead of by viewer.
+  fixedSides?: boolean;
 }) {
   const [intent, setIntent] = useState<Intent>({ kind: 'none' });
   const { play } = useSfx();
@@ -54,6 +56,8 @@ export function MatchView({
   const isMyTurn = !!currentChamp && currentChamp.ownerIndex === myIndex;
   const isLeader = currentChamp ? me?.leader === currentChamp.name : false;
   const leaderUsed = myIndex === 0 ? state.firstLeaderAbilityUsed : state.secondLeaderAbilityUsed;
+  const sideOf = (owner: 0 | 1): 'friend' | 'foe' => (fixedSides ? (owner === 0 ? 'friend' : 'foe') : owner === myIndex ? 'friend' : 'foe');
+  const teamLabel = (owner: 0 | 1): string | undefined => (fixedSides ? `P${owner + 1} team` : undefined);
 
   // ─── Feedback derived from state diffs ───────────────────────────────
   // Every snapshot is diffed against the last one: HP changes become a
@@ -243,6 +247,31 @@ export function MatchView({
   // ─── Inspection: hover on desktop, tap anywhere ──────────────────────
   const [hovered, setHovered] = useState<string | null>(null);
   const [sheet, setSheet] = useState<null | { kind: 'info' } | { kind: 'unit'; id: string }>(null);
+  // Arcade feedback: READY? / FIGHT! once at match start, then a short
+  // banner whenever control passes to the other side. Neither blocks input.
+  const [intro, setIntro] = useState<'ready' | 'fight' | null>(state.phase === 'active' && state.champions.every(c => c.currentHP === c.maxHP && c.appliedEffects.length === 0) ? 'ready' : null);
+  useEffect(() => {
+    if (intro !== 'ready') return undefined;
+    const t1 = setTimeout(() => { setIntro('fight'); }, 700);
+    const t2 = setTimeout(() => { setIntro(null); }, 1400);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [intro]);
+  const sideRef = useRef<0 | 1 | null>(currentChamp?.ownerIndex ?? null);
+  const [handoff, setHandoff] = useState<{ key: number; mine: boolean; side: 0 | 1 } | null>(null);
+  useEffect(() => {
+    const side = currentChamp?.ownerIndex ?? null;
+    if (side !== null && sideRef.current !== null && side !== sideRef.current && state.phase === 'active') {
+      setHandoff(h => ({ key: (h?.key ?? 0) + 1, mine: side === myIndex, side }));
+    }
+    sideRef.current = side;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentChamp?.ownerIndex]);
+  useEffect(() => {
+    if (!handoff) return undefined;
+    const t = setTimeout(() => { setHandoff(null); }, 950);
+    return () => { clearTimeout(t); };
+  }, [handoff]);
+
   // A new turn clears any queued intent and returns the rail to the
   // active champion.
   useEffect(() => { setIntent({ kind: 'none' }); setHovered(null); }, [state.currentChampionId]);
@@ -281,7 +310,7 @@ export function MatchView({
   const turnOwner = currentChamp ? state.players.find(p => p.seatIndex === currentChamp.ownerIndex) : null;
 
   const hint = !isMyTurn ? null
-    : intent.kind === 'move' ? 'Pick a direction to move. Moves chain until you cancel.'
+    : intent.kind === 'move' ? 'Pick a direction. Moves chain until you cancel.'
     : intent.kind === 'attack' ? 'Pick a direction to attack.'
     : intent.kind === 'castAbility' && intent.area === 'DIRECTIONAL' ? `${intent.abilityName}: pick a direction.`
     : intent.kind === 'castAbility' && intent.area === 'SINGLETARGET' ? `${intent.abilityName}: tap a marked square.`
@@ -301,17 +330,17 @@ export function MatchView({
           <>
             {/* Narrow screens: the chip collapses to a dot (manila = yours). */}
             <span
-              className="sm:hidden w-2.5 h-2.5 rounded-full shrink-0"
-              style={{ background: isMyTurn ? 'var(--manila)' : 'var(--foe)' }}
+              className="sm:hidden w-2.5 h-2.5 shrink-0"
+              style={{ background: currentChamp ? `var(--${sideOf(currentChamp.ownerIndex)})` : 'var(--friend)', boxShadow: '0 0 0 2px #000' }}
               aria-hidden
             />
-            <span className="sr-only sm:not-sr-only t-label sm:px-2 sm:py-1 sm:rounded-[3px] shrink-0"
-              style={isMyTurn ? { background: 'var(--manila)', color: 'var(--manila-ink)' } : { background: 'var(--desk-3)', color: 'var(--chalk-2)' }}
+            <span className="sr-only sm:not-sr-only t-tag sm:px-2 sm:py-1.5 shrink-0 text-white"
+              style={{ background: currentChamp ? `var(--${sideOf(currentChamp.ownerIndex)})` : 'var(--friend)', boxShadow: '0 0 0 2px #000' }}
             >
-              {isMyTurn ? 'Your turn' : `${opponentLabel ?? turnOwner?.username ?? 'Opponent'}`}
+              {isMyTurn ? `${selfLabel ?? 'Your'} turn` : `${opponentLabel ?? turnOwner?.username ?? 'Opponent'} turn`}
             </span>
-            <span className="font-ui font-bold text-[0.875rem] sm:text-[0.9375rem] leading-tight whitespace-nowrap" style={{ fontStretch: '75%' }}>{currentChamp.name}</span>
-            <span className="t-typed text-chalk-2 text-[0.8rem] sm:text-sm shrink-0">{currentChamp.currentActionPoints} AP</span>
+            <span className="t-crt text-[1.3rem] sm:text-[1.45rem] leading-none whitespace-nowrap">{currentChamp.name}</span>
+            <span className="t-score text-gold text-[0.5rem] sm:text-[0.625rem] shrink-0">{currentChamp.currentActionPoints}AP</span>
           </>
         )}
       </motion.div>
@@ -321,8 +350,8 @@ export function MatchView({
   return (
     <div className="h-dvh w-screen flex flex-col overflow-hidden pt-safe px-safe pb-safe gap-2 lg:gap-3">
       <header className="flex items-center gap-3 shrink-0 min-h-[44px]">
-        <a href="/" className="t-stencil text-[1.35rem] text-manila shrink-0 leading-none" aria-label="Back to menu">MUW</a>
-        <span className="t-label text-chalk-3 hidden sm:inline shrink-0">{modeLabel ?? `Room ${state.code}`}</span>
+        <a href="/" className="t-arcade marquee-sm text-[0.875rem] sm:text-[1rem] shrink-0 leading-none" aria-label="Back to menu">MUW</a>
+        <span className="t-tag text-fg-3 hidden sm:inline shrink-0">{modeLabel ?? `Room ${state.code}`}</span>
         <div className="flex-1 min-w-0 flex justify-center">{turnBanner}</div>
         {headerExtra}
         <button className="btn btn-ghost btn-icon lg:hidden" onClick={() => { setSheet({ kind: 'info' }); }} aria-label="Match info: files, turn order, log">
@@ -333,18 +362,18 @@ export function MatchView({
 
       <div className="flex-1 min-h-0 flex gap-3">
         <aside className="hidden lg:flex w-[208px] shrink-0 flex-col gap-3 min-h-0">
-          <section className="plate p-3">
-            <h2 className="t-label text-chalk-3 mb-2">Turn order</h2>
-            <TurnTracker turnOrder={state.turnOrder} champions={state.champions} currentId={state.currentChampionId} leaderIds={leaderIds} viewerIndex={myIndex} />
+          <section className="bezel p-3">
+            <h2 className="t-tag text-fg-3 mb-2">Turn order</h2>
+            <TurnTracker turnOrder={state.turnOrder} champions={state.champions} currentId={state.currentChampionId} leaderIds={leaderIds} viewerIndex={myIndex} sideOf={sideOf} />
           </section>
-          <section className="paper on-paper flex-1 min-h-0 flex flex-col p-3">
-            <h2 className="t-label text-ink-3 mb-1.5">Operations log</h2>
+          <section className="panel flex-1 min-h-0 flex flex-col p-3">
+            <h2 className="t-tag text-fg-3 mb-1.5">Battle log</h2>
             <LogList log={log} />
           </section>
         </aside>
 
         <main className="flex-1 min-w-0 flex flex-col justify-center gap-2 min-h-0">
-          <SideStrip seat={enemySeat} champions={state.champions} forIndex={enemyIndex} viewerIndex={myIndex} leaderIds={leaderIds} leaderUsed={enemyLeaderUsed} currentId={state.currentChampionId} onPick={inspect} label={opponentLabel ?? enemySeat?.username ?? 'Opponent'} />
+          <SideStrip seat={enemySeat} champions={state.champions} forIndex={enemyIndex} viewerIndex={myIndex} sideColor={`var(--${sideOf(enemyIndex)})`} leaderIds={leaderIds} leaderUsed={enemyLeaderUsed} currentId={state.currentChampionId} onPick={inspect} label={opponentLabel ?? enemySeat?.username ?? 'Opponent'} />
           {/* Portrait phones: the board is width-bound, so cap its area at
               board + hint band and let the strips hug it. */}
           <div className="flex-1 min-h-0 relative max-h-[calc(100vw-1.5rem+34px)] lg:max-h-none" style={{ containerType: 'size' }}>
@@ -354,6 +383,7 @@ export function MatchView({
               <Board
                 state={state}
                 viewerIndex={myIndex}
+                sideOf={sideOf}
                 selectableCells={selectable}
                 onCellClick={onCellClick}
                 onUnitClick={inspect}
@@ -362,6 +392,24 @@ export function MatchView({
                 leaderIds={leaderIds}
                 fx={fx}
               />
+              {intro && (
+                <div className="absolute inset-0 z-50 pointer-events-none flex items-center justify-center" aria-live="assertive">
+                  <span key={intro} className={`ready-word block w-full text-center py-[4%] bg-black/80 border-y-2 border-black t-arcade text-[clamp(1.5rem,7cqw,3.5rem)] ${intro === 'fight' ? 'marquee' : 'text-fg'}`} style={intro === 'ready' ? { textShadow: '0 0.12em 0 var(--red)' } : undefined}>
+                    {intro === 'ready' ? 'Ready?' : 'Fight!'}
+                  </span>
+                </div>
+              )}
+              {handoff && !intro && (
+                <div className="absolute inset-x-0 top-1/2 -translate-y-1/2 z-50 pointer-events-none flex justify-center" role="status">
+                  <span
+                    key={handoff.key}
+                    className="banner-strip t-arcade text-[clamp(0.75rem,3.2cqw,1.25rem)] text-white px-6 py-3 border-2 border-black"
+                    style={{ background: `var(--${sideOf(handoff.side)})`, boxShadow: '0 4px 0 #000' }}
+                  >
+                    {handoff.mine ? `${selfLabel ?? 'Your'} turn` : `${opponentLabel ?? turnOwner?.username ?? 'Enemy'} turn`}
+                  </span>
+                </div>
+              )}
               <AnimatePresence>
                 {hint && (
                   <motion.div
@@ -370,23 +418,24 @@ export function MatchView({
                     animate={{ opacity: 1, transform: 'translate(-50%, 0px)' }}
                     exit={{ opacity: 0, transform: 'translate(-50%, -6px)' }}
                     transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                    className="absolute left-1/2 bottom-full mb-1.5 z-40 paper px-3 py-1 t-typed text-[0.75rem] sm:text-[0.78rem] leading-tight font-bold text-center w-max max-w-[96%]"
+                    className="absolute left-1/2 bottom-full mb-1 z-40 bezel px-3 py-1 t-crt text-[1.05rem] sm:text-[1.2rem] leading-none text-gold text-center w-max max-w-[98%] lg:whitespace-nowrap"
                     role="status"
                   >
-                    {hint} <span className="hidden lg:inline text-ink-3">Esc cancels.</span>
+                    {hint} <span className="hidden lg:inline text-fg-3">[Esc]</span>
                   </motion.div>
                 )}
               </AnimatePresence>
             </div>
           </div>
-          <SideStrip seat={mySeat} champions={state.champions} forIndex={myIndex} viewerIndex={myIndex} leaderIds={leaderIds} leaderUsed={leaderUsed} currentId={state.currentChampionId} onPick={inspect} label={selfLabel ?? 'You'} />
+          <SideStrip seat={mySeat} champions={state.champions} forIndex={myIndex} viewerIndex={myIndex} sideColor={`var(--${sideOf(myIndex)})`} leaderIds={leaderIds} leaderUsed={leaderUsed} currentId={state.currentChampionId} onPick={inspect} label={selfLabel ?? 'You'} />
         </main>
 
         <aside className="hidden lg:flex w-[300px] shrink-0 flex-col gap-3 min-h-0 overflow-y-auto sheet-scroll pr-0.5">
           {railChamp && (
             <ChampionCard
               champ={railChamp}
-              side={railChamp.ownerIndex === myIndex ? 'friend' : 'foe'}
+              side={sideOf(railChamp.ownerIndex)}
+              sideLabel={teamLabel(railChamp.ownerIndex)}
               isLeader={leaderIds.has(railChamp.id)}
             />
           )}
@@ -412,17 +461,17 @@ export function MatchView({
       <Sheet open={!!sheet} onClose={() => { setSheet(null); }} title={sheet?.kind === 'unit' ? 'Champion file' : 'Match file'}>
         <div className="space-y-4">
           {sheetChamp && (
-            <ChampionCard champ={sheetChamp} side={sheetChamp.ownerIndex === myIndex ? 'friend' : 'foe'} isLeader={leaderIds.has(sheetChamp.id)} />
+            <ChampionCard champ={sheetChamp} side={sideOf(sheetChamp.ownerIndex)} sideLabel={teamLabel(sheetChamp.ownerIndex)} isLeader={leaderIds.has(sheetChamp.id)} />
           )}
           {sheet?.kind === 'info' && (
             <>
               <LeaderPowerNote champ={myLeaderChamp} used={leaderUsed} />
-              <section className="plate p-3">
-                <h2 className="t-label text-chalk-3 mb-2">Turn order</h2>
-                <TurnTracker turnOrder={state.turnOrder} champions={state.champions} currentId={state.currentChampionId} leaderIds={leaderIds} viewerIndex={myIndex} />
+              <section className="bezel p-3">
+                <h2 className="t-tag text-fg-3 mb-2">Turn order</h2>
+                <TurnTracker turnOrder={state.turnOrder} champions={state.champions} currentId={state.currentChampionId} leaderIds={leaderIds} viewerIndex={myIndex} sideOf={sideOf} />
               </section>
-              <section className="paper on-paper p-3 flex flex-col h-56">
-                <h2 className="t-label text-ink-3 mb-1.5">Operations log</h2>
+              <section className="panel p-3 flex flex-col h-56">
+                <h2 className="t-tag text-fg-3 mb-1.5">Battle log</h2>
                 <LogList log={log} />
               </section>
               <div className="flex justify-end">
@@ -438,20 +487,20 @@ export function MatchView({
 
 function LeaderPowerNote({ champ, used }: { champ: ChampionInstance | null; used: boolean }) {
   return (
-    <section className="manila p-3">
+    <section className="panel-hi p-3">
       {champ ? (
         <>
           <div className="flex items-center justify-between gap-2">
-            <h2 className="t-stencil text-[1.5rem] flex items-center gap-1.5"><StarIcon size={16} />{LEADER_POWERS[champ.kind].name}</h2>
-            <span className="t-label px-1.5 py-0.5 rounded-[2px]" style={used ? { color: 'rgba(58,42,16,0.6)' } : { background: 'var(--manila-ink)', color: 'var(--manila)' }}>{used ? 'Used' : 'Ready'}</span>
+            <h2 className="t-arcade marquee-sm text-[0.75rem] flex items-center gap-2 leading-[1.4]"><StarIcon size={14} />{LEADER_POWERS[champ.kind].name}</h2>
+            <span className="t-tag px-1.5 py-1" style={used ? { color: 'var(--fg-3)' } : { background: 'var(--gold)', color: '#1a1205', boxShadow: '0 0 0 2px #000' }}>{used ? 'Used' : 'Ready'}</span>
           </div>
-          <p className="t-typed text-[0.8rem] leading-snug mt-1">{LEADER_POWERS[champ.kind].description}</p>
-          <p className="t-typed text-[0.8rem] mt-2 opacity-80">Your leader power. Fires on {champ.name}&apos;s turn, once per match.</p>
+          <p className="t-crt text-[1.2rem] leading-[1.05] mt-2 text-fg">{LEADER_POWERS[champ.kind].description}</p>
+          <p className="t-crt text-[1.1rem] leading-[1.05] mt-2 text-fg-3">Your leader power. Fires on {champ.name}&apos;s turn, once per match.</p>
         </>
       ) : (
         <>
-          <h2 className="t-stencil text-[1.5rem]">Leader fallen</h2>
-          <p className="t-typed text-[0.85rem] mt-1">Your leader power is lost with them.</p>
+          <h2 className="t-arcade text-[0.75rem] text-foe leading-[1.4]">Leader down</h2>
+          <p className="t-crt text-[1.2rem] mt-2 text-fg-2">Your leader power is lost with them.</p>
         </>
       )}
     </section>
@@ -465,12 +514,11 @@ function LogList({ log }: { log: LogEntry[] }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [log.length]);
   return (
-    <ol ref={ref} className="flex-1 min-h-0 overflow-y-auto sheet-scroll t-typed text-[0.78rem] leading-snug space-y-0.5 pr-1" aria-live="polite">
-      {log.length === 0 && <li className="text-ink-3">Waiting for the first move.</li>}
+    <ol ref={ref} className="flex-1 min-h-0 overflow-y-auto sheet-scroll t-crt text-[1.15rem] leading-[1.05] space-y-0.5 pr-1" aria-live="polite">
+      {log.length === 0 && <li className="text-fg-3">Waiting for the first move.</li>}
       {log.map(e => (
         <li key={e.id} style={{
-          color: e.tone === 'damage' ? 'var(--foe)' : e.tone === 'heal' ? 'var(--heal)' : e.tone === 'effect' ? 'var(--cc)' : 'var(--ink)',
-          fontWeight: e.tone === 'turn' ? 700 : 400,
+          color: e.tone === 'damage' ? '#ff5a5a' : e.tone === 'heal' ? 'var(--heal)' : e.tone === 'effect' ? 'var(--cc)' : e.tone === 'turn' ? 'var(--gold)' : 'var(--fg)',
           marginTop: e.tone === 'turn' ? '0.4rem' : undefined,
         }}>{e.text}</li>
       ))}
@@ -479,7 +527,7 @@ function LogList({ log }: { log: LogEntry[] }) {
 }
 
 // One team in a single row: the bilateral strips above and below the board.
-function SideStrip({ seat, champions, forIndex, viewerIndex, leaderIds, leaderUsed, currentId, onPick, label }: {
+function SideStrip({ seat, champions, forIndex, viewerIndex, leaderIds, leaderUsed, currentId, onPick, label, sideColor }: {
   seat: { username: string } | undefined;
   champions: ChampionInstance[];
   forIndex: 0 | 1;
@@ -489,15 +537,17 @@ function SideStrip({ seat, champions, forIndex, viewerIndex, leaderIds, leaderUs
   currentId: string | null;
   onPick: (c: ChampionInstance) => void;
   label: string;
+  sideColor: string;
 }) {
   if (!seat) return null;
+  void viewerIndex;
   const team = champions.filter(c => c.ownerIndex === forIndex);
-  const side = forIndex === viewerIndex ? 'var(--friend)' : 'var(--foe)';
+  const side = sideColor;
   return (
     <div className="flex items-center gap-2 shrink-0 min-h-[44px]">
-      <div className="shrink-0 w-[60px] sm:w-[92px] min-w-0">
-        <div className="font-ui font-bold text-[0.8125rem] truncate leading-tight" style={{ color: side, fontStretch: '70%' }}>{label}</div>
-        <div className="t-label text-[0.6rem] text-chalk-3 truncate hidden sm:block">Power {leaderUsed ? 'used' : 'ready'}</div>
+      <div className="shrink-0 w-[34px] sm:w-[92px] min-w-0">
+        <div className="t-tag text-[0.5rem] sm:text-[0.625rem] leading-[1.4] break-words" style={{ color: side }}>{label}</div>
+        <div className="t-crt text-[1rem] text-fg-3 hidden sm:block mt-0.5">Power {leaderUsed ? 'used' : 'ready'}</div>
       </div>
       <ul className="flex-1 grid grid-cols-3 gap-1.5 min-w-0">
         {team.map(c => {
@@ -508,30 +558,30 @@ function SideStrip({ seat, champions, forIndex, viewerIndex, leaderIds, leaderUs
               <button
                 type="button"
                 onClick={() => { onPick(c); }}
-                className="w-full flex items-center gap-1.5 rounded-[4px] px-1.5 py-1 text-left min-h-[44px]"
-                style={{ background: now ? 'var(--desk-3)' : 'var(--desk-2)', boxShadow: now ? `inset 0 0 0 1.5px var(--manila)` : 'inset 0 0 0 1px var(--desk-line)' }}
+                className="w-full flex items-center gap-1.5 px-1.5 py-1 text-left min-h-[44px] border-2 border-black"
+                style={{ background: now ? '#1d1a10' : 'var(--panel)', boxShadow: now ? 'inset 0 0 0 2px var(--gold)' : 'inset 0 0 0 2px var(--panel-line)' }}
                 aria-label={`${c.name}, ${c.currentHP} of ${c.maxHP} health. Open file.`}
               >
-                <span className="relative w-7 h-7 shrink-0 rounded-[3px] flex items-center justify-center" style={{ background: 'var(--map)', boxShadow: `inset 0 0 0 1.5px ${side}` }}>
-                  <img src={portraitUrl(c.name)} alt="" className="sprite w-[80%] h-[80%] object-contain" />
-                  {leaderIds.has(c.id) && <span className="absolute -top-1.5 -left-1.5 text-gold drop-shadow-[0_1px_1px_rgba(0,0,0,0.7)]" aria-label="Leader"><StarIcon size={11} /></span>}
+                <span className="relative w-7 h-7 sm:w-8 sm:h-8 shrink-0 flex items-center justify-center bg-screen" style={{ boxShadow: `inset 0 0 0 2px ${side}` }}>
+                  <img src={portraitUrl(c.name)} alt="" className="sprite w-[19px] h-[18px] object-contain" />
+                  {leaderIds.has(c.id) && <span className="absolute -top-1.5 -left-1.5 text-gold drop-shadow-[1px_1px_0_#000]" aria-label="Leader"><StarIcon size={11} /></span>}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-start gap-1 font-ui text-[0.7rem] sm:text-[0.72rem] font-semibold leading-[1.1] text-chalk" style={{ fontStretch: '70%' }}>
+                  <span className="flex items-start gap-1 t-crt text-[1rem] sm:text-[1.15rem] leading-[0.9] text-fg break-words">
                     <span className="min-w-0">{c.name}</span>
                   </span>
-                  <span className="block mt-0.5 h-1 rounded-[1px] bg-desk overflow-hidden">
-                    <span className="block h-full origin-left" style={{ transform: `scaleX(${pct})`, background: pct < 0.3 ? 'var(--foe)' : 'var(--chalk)', transition: 'transform 320ms var(--ease-out)' }} />
+                  <span className="hpbar block mt-1 !h-[6px]" data-low={pct < 0.3} style={{ ['--side' as string]: side }}>
+                    <i style={{ transform: `scaleX(${pct})` }} />
                   </span>
-                  <span className="t-typed text-[0.65rem] text-chalk-2 leading-none hidden sm:block mt-0.5">{c.currentHP}/{c.maxHP}</span>
+                  <span className="t-score text-[0.4375rem] leading-none block mt-1" style={{ color: pct < 0.3 ? 'var(--amber)' : 'var(--fg-2)' }}><span className="sm:hidden">{score(c.currentHP)}</span><span className="hidden sm:inline">{score(c.currentHP)}/{score(c.maxHP)}</span></span>
                 </span>
               </button>
             </li>
           );
         })}
         {Array.from({ length: Math.max(0, 3 - team.length) }).map((_, i) => (
-          <li key={`ko-${i}`} className="min-h-[44px] rounded-[4px] border border-dashed border-desk-line flex items-center justify-center">
-            <span className="stamp text-[0.7rem]" style={{ ['--stamp-rot' as string]: '-4deg' }}>K.O.</span>
+          <li key={`ko-${i}`} className="min-h-[44px] border-2 border-dotted border-panel-line flex items-center justify-center">
+            <span className="t-arcade marquee-sm text-[0.625rem]">K.O.</span>
           </li>
         ))}
       </ul>
@@ -648,47 +698,43 @@ function VictoryScreen({ won, neutral, winnerName, endReason, survivors, onRemat
   onRematch?: () => void;
 }) {
   const isPronoun = /^(you|i|we|they)$/i.test(winnerName);
-  const subtitle = neutral && winnerName ? `${winnerName} wins the match.`
-    : won ? 'You won the match.'
+  const headline = neutral ? (winnerName ? `${winnerName} wins` : 'Game over') : won ? 'You win' : 'Game over';
+  const subtitle = neutral ? 'Thanks for playing.'
+    : won ? 'Every enemy fighter is down.'
     : winnerName ? `${winnerName} ${isPronoun ? 'win' : 'wins'} the match.`
     : 'The match has ended.';
-  const how = endReason === 'surrendered' ? 'Ended by surrender.' : 'Every enemy champion was knocked out.';
+  const how = endReason === 'surrendered' ? 'Ended by surrender.' : endReason === 'killed' ? 'Ended by K.O.' : '';
+  const good = won || neutral;
   return (
     <div className="h-dvh w-screen flex items-center justify-center p-4 pt-safe pb-safe overflow-y-auto">
-      <motion.article
-        initial={{ opacity: 0, transform: 'translateY(16px)' }}
-        animate={{ opacity: 1, transform: 'translateY(0px)' }}
-        transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-        className="manila w-full max-w-md p-6 sm:p-8"
-      >
-        <div className="mb-8 mt-2 flex justify-center">
-          <span
-            className={`stamp stamp-in whitespace-nowrap text-[clamp(1.7rem,8.5vw,2.9rem)] ${won || neutral ? 'stamp-blue' : ''}`}
-            style={{ ['--stamp-rot' as string]: '-7deg', animationDelay: '180ms' }}
-          >
-            {neutral ? 'Match over' : won ? 'Mission complete' : 'Mission failed'}
-          </span>
-        </div>
-        <p className="t-typed text-[1.05rem] font-bold">{subtitle}</p>
-        <p className="t-typed text-[0.9rem] mt-1 opacity-80">{how}</p>
+      <div className="w-full max-w-lg text-center">
+        <h1
+          className={`t-arcade pop-in leading-[1.2] text-[clamp(1.75rem,8vw,3.5rem)] ${good ? 'marquee' : ''}`}
+          style={good ? { animationDelay: '120ms' } : { color: '#ff5a5a', textShadow: '0 0.12em 0 #4a0010, 0 0 18px rgba(255,64,87,0.35)', animationDelay: '120ms' }}
+        >
+          {headline}
+        </h1>
+        <p className="t-crt text-[1.5rem] text-fg mt-6">{subtitle}</p>
+        {how && <p className="t-crt text-[1.25rem] text-fg-3 mt-1">{how}</p>}
         {survivors.length > 0 && (
-          <div className="mt-5">
-            <div className="t-label mb-2">Still standing</div>
-            <ul className="flex flex-wrap gap-2">
+          <div className="mt-6">
+            <div className="t-tag text-fg-3 mb-3">Still standing</div>
+            <ul className="flex flex-wrap justify-center gap-2">
               {survivors.map(c => (
-                <li key={c.id} className="paper flex items-center gap-1.5 pl-1 pr-2 py-1">
-                  <img src={portraitUrl(c.name)} alt="" className="sprite w-6 h-6 object-contain" />
-                  <span className="font-ui text-[0.8rem] font-semibold">{c.name}</span>
+                <li key={c.id} className="panel flex items-center gap-2 pl-1.5 pr-2.5 py-1">
+                  <img src={portraitUrl(c.name)} alt="" className="sprite w-[38px] h-[36px] object-contain" />
+                  <span className="t-crt text-[1.2rem]">{c.name}</span>
                 </li>
               ))}
             </ul>
           </div>
         )}
-        <div className="mt-7 flex flex-wrap gap-2">
-          {onRematch && <button className="btn btn-ink" onClick={onRematch}>New match</button>}
-          <a href="/" className="btn btn-paper" style={{ ['--btn-edge' as string]: 'var(--manila-ink)', ['--btn-fg' as string]: 'var(--manila-ink)' }}>Back to menu</a>
+        <p className="t-arcade text-[0.625rem] text-gold mt-8 blink" aria-hidden>Continue?</p>
+        <div className="mt-4 flex flex-wrap justify-center gap-3">
+          {onRematch && <button className="btn btn-primary" onClick={onRematch}>Play again</button>}
+          <a href="/" className="btn">Menu</a>
         </div>
-      </motion.article>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// Field Dossier icon set: 24-unit grid, 2px round-capped stroke, inherits
+// Arcade icon set: 24-unit grid, 2.5px square-capped stroke, inherits
 // currentColor. Drawn here so every glyph shares one weight.
 
 interface IconProps {
@@ -14,9 +14,9 @@ function Svg({ size = 18, className, children, fill }: IconProps & { children: R
       viewBox="0 0 24 24"
       fill={fill ? 'currentColor' : 'none'}
       stroke={fill ? 'none' : 'currentColor'}
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeWidth={2.5}
+      strokeLinecap="square"
+      strokeLinejoin="miter"
       className={className}
       aria-hidden="true"
     >

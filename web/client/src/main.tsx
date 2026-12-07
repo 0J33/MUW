@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App.js';
 import { playSfx } from './hooks/useSfx.js';
+// Self-hosted pixel fonts, so offline AI and hotseat keep the look.
+import '@fontsource/press-start-2p/latin-400.css';
+import '@fontsource/vt323/latin-400.css';
 import './styles/globals.css';
 
 const container = document.getElementById('root');

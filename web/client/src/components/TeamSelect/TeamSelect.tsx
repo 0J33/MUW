@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { parseAbilities, parseChampions, type AbilityTemplate, type ChampionTemplate, TEAM_SIZE } from '@muw/shared';
-import { CloseIcon, InfoIcon, StarIcon } from '../icons/Icons.js';
+import { CheckIcon, CloseIcon, InfoIcon, StarIcon } from '../icons/Icons.js';
 import { LEADER_POWERS } from '../leader/leaderPowers.js';
 import { ABILITY_INK, ABILITY_LABEL, AREA_LABEL, KIND_LABEL, abilitySummary, portraitUrl } from '../dossier/copy.js';
 import { Sheet } from '../ui/Sheet.js';
@@ -61,7 +61,7 @@ export function TeamSelect(props: TeamSelectProps) {
   return (
     <div className="h-full grid md:grid-cols-[minmax(0,1fr)_320px] lg:grid-cols-[minmax(0,1fr)_340px] gap-4">
       <div className="min-h-0 overflow-y-auto sheet-scroll pb-3 pr-1">
-        <p className="t-typed text-[0.8rem] text-chalk-2 mb-3">
+        <p className="t-crt text-[1.2rem] leading-[1.05] text-fg-2 mb-3">
           Pick {TEAM_SIZE}. Tap a squad member again to make them leader. Cross-type hits (Hero, Villain, Anti-Hero) deal +50%.
         </p>
         <ul className="grid gap-2 sm:gap-3" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(min(124px, 30%), 1fr))' }}>
@@ -84,10 +84,10 @@ export function TeamSelect(props: TeamSelectProps) {
                   aria-disabled={blocked && !isMine}
                   aria-pressed={isMine}
                   aria-label={`${c.name}, ${KIND_LABEL[c.kind]}${isMine ? ', in squad' : ''}${isLeader ? ', leader' : ''}${isTaken ? ', taken' : ''}`}
-                  className={`${isMine ? 'manila' : 'paper'} block p-1.5 sm:p-2 cursor-pointer transition-[transform,opacity] duration-150 active:scale-[0.97] ${blocked && !isMine ? 'opacity-45 cursor-not-allowed' : ''}`}
+                  className={`${isMine ? 'panel-hi' : 'panel'} block p-1.5 sm:p-2 cursor-pointer transition-[transform,opacity] duration-100 active:translate-y-[2px] ${blocked && !isMine ? 'opacity-45 cursor-not-allowed' : ''}`}
                   style={{
                     transitionTimingFunction: 'var(--ease-out)',
-                    outline: preview?.name === c.name ? '2px solid var(--chalk)' : undefined,
+                    outline: preview?.name === c.name ? '2px solid var(--friend)' : undefined,
                     outlineOffset: 2,
                   }}
                   onClick={() => { if (!(blocked && !isMine)) activate(); else setFocus(c.name); }}
@@ -96,23 +96,23 @@ export function TeamSelect(props: TeamSelectProps) {
                   onPointerEnter={(e) => { if (e.pointerType === 'mouse') setFocus(c.name); }}
                   onFocus={() => { setFocus(c.name); }}
                 >
-                  <div className="t-label text-[0.6rem] px-0.5 h-5 pr-7 flex items-center truncate" style={{ color: isMine ? 'var(--manila-ink)' : 'var(--ink-3)' }}>
-                    <KindTab kind={c.kind} />{isLeader && <span className="ml-1.5 text-manila-ink">Leader</span>}
+                  <div className="t-tag px-0.5 h-6 pr-7 flex items-center gap-1.5 truncate">
+                    <KindTab kind={c.kind} short />{isLeader ? <span className="text-gold">Leader</span> : isMine ? <span className="text-friend" aria-hidden><CheckIcon size={12} /></span> : null}
                   </div>
-                  <div className="relative aspect-square mt-1 rounded-[2px] flex items-center justify-center" style={{ background: 'var(--map)' }}>
-                    <img src={portraitUrl(c.name)} alt="" className="sprite w-[72%] h-[72%] object-contain" />
-                    {isLeader && <span className="absolute -top-1 -left-1 text-gold drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]"><StarIcon size={20} /></span>}
+                  <div className="relative aspect-square mt-1 flex items-center justify-center bg-screen" style={{ boxShadow: 'inset 0 0 0 2px var(--panel-line)' }}>
+                    <img src={portraitUrl(c.name)} alt="" className="sprite w-[76%] h-[76%] object-contain" />
+                    {isLeader && <span className="absolute -top-1.5 -left-1.5 text-gold drop-shadow-[2px_2px_0_#000]"><StarIcon size={20} /></span>}
                     {isTaken && (
                       <span className="absolute inset-0 flex items-center justify-center">
-                        <span className="stamp text-[0.95rem] bg-paper/70">Taken</span>
+                        <span className="pstamp text-[0.5rem]">Taken</span>
                       </span>
                     )}
                   </div>
-                  <div className={`font-ui font-bold text-[0.8rem] sm:text-[0.875rem] leading-tight mt-1.5 px-0.5 truncate h-8 flex items-center ${isMine && !props.locked ? 'pr-8' : ''}`}>{c.name}</div>
+                  <div className="t-crt text-[1.15rem] sm:text-[1.3rem] leading-[0.95] mt-1.5 px-0.5 min-h-8 flex items-center">{c.name}</div>
                 </div>
                 <button
                   type="button"
-                  className="absolute right-0.5 top-0.5 w-8 h-8 flex items-center justify-center rounded-full text-ink-2 active:scale-[0.92] transition-transform"
+                  className="absolute right-0.5 top-0.5 w-8 h-8 flex items-center justify-center text-fg-2 active:translate-y-[1px]"
                   onClick={() => { openFile(c.name); }}
                   aria-label={`Open ${c.name}'s file`}
                 >
@@ -122,7 +122,7 @@ export function TeamSelect(props: TeamSelectProps) {
                   <button
                     type="button"
                     aria-label={`Remove ${c.name}`}
-                    className="absolute right-1 bottom-1 z-10 w-8 h-8 flex items-center justify-center rounded-full bg-ink text-paper active:scale-[0.92] transition-transform"
+                    className="absolute right-2.5 top-[34px] sm:top-[38px] z-10 w-8 h-8 flex items-center justify-center bg-muwRed text-white border-2 border-black active:translate-y-[1px]"
                     onClick={(e) => { e.stopPropagation(); props.onUnpick(c.name); }}
                   >
                     <CloseIcon size={14} />
@@ -147,13 +147,13 @@ export function TeamSelect(props: TeamSelectProps) {
 
 function TemplateFile({ c, abilities }: { c: ChampionTemplate; abilities: AbilityTemplate[] }) {
   return (
-    <article className="paper on-paper p-4">
+    <article className="panel p-4">
       <header className="flex items-start gap-3">
-        <div className="w-20 h-20 shrink-0 rounded-[3px] flex items-center justify-center" style={{ background: 'var(--map)' }}>
-          <img src={portraitUrl(c.name)} alt="" className="sprite w-[80%] h-[80%] object-contain" />
+        <div className="w-[100px] h-[96px] shrink-0 flex items-center justify-center bg-screen" style={{ boxShadow: 'inset 0 0 0 2px var(--panel-line)' }}>
+          <img src={portraitUrl(c.name)} alt="" className="sprite w-[95px] h-[90px] object-contain" />
         </div>
         <div className="min-w-0 pt-1">
-          <h2 className="t-stencil text-[2rem] leading-none">{c.name}</h2>
+          <h2 className="t-arcade text-[0.875rem] sm:text-[1rem] leading-[1.4] break-words">{c.name}</h2>
           <KindTab kind={c.kind} className="mt-2" />
         </div>
       </header>
@@ -168,21 +168,21 @@ function TemplateFile({ c, abilities }: { c: ChampionTemplate; abilities: Abilit
       </dl>
 
       <div className="rule mt-4 pt-3">
-        <h3 className="t-label text-ink-3 mb-2">Abilities</h3>
+        <h3 className="t-tag text-fg-3 mb-2">Abilities</h3>
         <ul className="space-y-2.5">
           {c.abilityNames.map(name => {
             const a = abilities.find(x => x.name === name);
-            if (!a) return <li key={name} className="t-typed text-sm text-ink-3">{name}</li>;
+            if (!a) return <li key={name} className="t-crt text-[1.2rem] text-fg-3">{name}</li>;
             return (
               <li key={name}>
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-ui font-bold text-[0.9rem] leading-tight">{a.name}</span>
-                  <span className="t-label shrink-0" style={{ color: ABILITY_INK[a.kind] }}>{ABILITY_LABEL[a.kind]}</span>
+                  <span className="t-crt text-[1.35rem] leading-none">{a.name}</span>
+                  <span className="t-tag shrink-0" style={{ color: ABILITY_INK[a.kind] }}>{ABILITY_LABEL[a.kind]}</span>
                 </div>
-                <p className="t-typed text-[0.8rem] text-ink-2 leading-snug">
+                <p className="t-crt text-[1.15rem] text-fg-2 leading-[1.05]">
                   {abilitySummary({ ...a, effectName: a.effectName ?? null })} · {AREA_LABEL[a.castArea] ?? a.castArea} · range {a.castRange}
                 </p>
-                <p className="t-typed text-[0.8rem] text-ink-3 leading-snug">
+                <p className="t-crt text-[1.15rem] text-fg-3 leading-[1.05]">
                   {a.manaCost} mana · {a.requiredActionPoints} AP · cooldown {a.baseCooldown}
                 </p>
               </li>
@@ -191,9 +191,9 @@ function TemplateFile({ c, abilities }: { c: ChampionTemplate; abilities: Abilit
         </ul>
       </div>
 
-      <div className="manila mt-4 p-3">
-        <h3 className="t-stencil text-[1.35rem] flex items-center gap-1.5"><StarIcon size={14} />{LEADER_POWERS[c.kind].name}<span className="t-label ml-1 opacity-75">as leader</span></h3>
-        <p className="t-typed text-[0.8rem] leading-snug mt-1">{LEADER_POWERS[c.kind].description}</p>
+      <div className="panel-hi mt-4 p-3">
+        <h3 className="t-arcade text-[0.75rem] marquee-sm flex items-center gap-2 leading-[1.4]"><StarIcon size={14} />{LEADER_POWERS[c.kind].name}<span className="t-tag text-fg-2">as leader</span></h3>
+        <p className="t-crt text-[1.2rem] leading-[1.05] mt-2 text-fg-2">{LEADER_POWERS[c.kind].description}</p>
       </div>
     </article>
   );
@@ -202,8 +202,8 @@ function TemplateFile({ c, abilities }: { c: ChampionTemplate; abilities: Abilit
 function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div>
-      <dt className="t-label text-ink-3 text-[0.625rem]">{label}</dt>
-      <dd className="t-num text-[1.5rem]">{value}</dd>
+      <dt className="t-tag text-fg-3">{label}</dt>
+      <dd className="t-score text-[0.875rem] mt-1.5">{value}</dd>
     </div>
   );
 }

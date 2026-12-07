@@ -11,6 +11,7 @@ import { ArrowRightIcon } from '../components/icons/Icons.js';
 
 const ROSTER = ['Captain America', 'Deadpool', 'Dr Strange', 'Electro', 'Ghost Rider', 'Hela', 'Hulk', 'Iceman', 'Ironman', 'Loki', 'Quicksilver', 'Spiderman', 'Thor', 'Venom', 'Yellow Jacket'];
 
+// Attract mode: marquee logo, PRESS START, the mode list, the roster.
 export function Menu() {
   const me = useGameStore(s => s.me);
   const server = useGameStore(s => s.server);
@@ -60,87 +61,77 @@ export function Menu() {
 
   return (
     <div className="h-dvh w-screen overflow-y-auto sheet-scroll pt-safe pb-safe px-safe">
-      <div className="min-h-full max-w-[1180px] mx-auto flex flex-col px-1 sm:px-4 py-3 sm:py-6">
-        <div className="flex justify-end"><SettingsCog /></div>
+      <div className="min-h-full max-w-[1120px] mx-auto flex flex-col px-1 sm:px-4 py-3 sm:py-5">
+        <div className="flex items-center justify-between">
+          <span className="t-tag text-fg-3">Free play</span>
+          <SettingsCog />
+        </div>
 
-        <div className="flex-1 grid lg:grid-cols-[1.25fr_1fr] gap-6 lg:gap-10 items-center py-3 lg:py-4">
-          {/* The folder cover */}
-          <section className="relative pt-7">
-            <span className="tab absolute left-5 top-0 h-7 w-40" aria-hidden />
-            <div className="manila px-5 py-6 sm:px-9 sm:py-8">
-              <h1 className="t-stencil text-[clamp(3.2rem,min(9.5vw,11vh),6.5rem)] leading-[0.86] tracking-[-0.005em]">
-                Marvel<br />Ultimate<br />War
-              </h1>
-              <p className="t-typed text-[1rem] sm:text-[1.1rem] leading-snug mt-4 max-w-[34ch] font-bold">
-                Turn-based tactics on a five by five map. Draft three champions, name a leader, knock out the other side.
-              </p>
+        <div className="flex-1 grid lg:grid-cols-[1.15fr_1fr] gap-8 lg:gap-12 items-center py-4">
+          {/* Marquee */}
+          <section className="text-center lg:text-left">
+            <h1 className="t-arcade marquee text-[clamp(2.5rem,7.4vw,5rem)] leading-[1.05]">Marvel</h1>
+            <p className="t-arcade text-fg text-[clamp(1rem,3vw,2rem)] mt-3 sm:mt-4" style={{ textShadow: '0 3px 0 var(--red)' }}>Ultimate War</p>
+            <p className="t-crt text-fg-2 text-[1.35rem] sm:text-[1.5rem] mt-5 max-w-[34ch] mx-auto lg:mx-0">
+              Turn-based tactics on a 5×5 grid. Pick three fighters, crown a leader, knock out the other side.
+            </p>
+            <p className="t-arcade text-[0.75rem] sm:text-[1rem] text-gold mt-6 blink" aria-hidden>Press start</p>
 
-              <label className="block mt-5 max-w-[22rem]">
-                <span className="t-label">Your name</span>
-                <input
-                  className="field"
-                  value={username}
-                  onChange={e => { setName(e.target.value); }}
-                  onBlur={() => { if (username.trim()) setUsername(username); }}
-                  maxLength={24}
-                  placeholder="Guest"
-                  autoComplete="nickname"
-                  enterKeyHint="done"
-                />
-              </label>
-
-              <ul className="mt-6 hidden sm:flex flex-wrap gap-1.5" aria-label="Roster">
-                {ROSTER.map(n => (
-                  <li key={n} title={n} className="w-10 h-10 sm:w-11 sm:h-11 rounded-[3px] flex items-center justify-center" style={{ background: 'var(--map)', boxShadow: 'inset 0 0 0 1px rgba(58,42,16,0.35)' }}>
-                    <img src={portraitUrl(n)} alt={n} className="sprite w-[78%] h-[78%] object-contain" />
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className="mt-6 sm:mt-7 flex flex-wrap justify-center lg:justify-start gap-1.5 sm:gap-2 max-w-[360px] sm:max-w-none mx-auto lg:mx-0" aria-label="Roster">
+              {ROSTER.map(n => (
+                <li key={n} title={n} className="w-[42px] h-[42px] sm:w-12 sm:h-12 flex items-center justify-center bg-screen" style={{ boxShadow: 'inset 0 0 0 2px var(--panel-line)' }}>
+                  <img src={portraitUrl(n)} alt={n} className="sprite w-[38px] h-[36px] object-contain" />
+                </li>
+              ))}
+            </ul>
           </section>
 
-          {/* Mode index: one divider sheet, a ruled row per mode. */}
-          <nav className="paper on-paper overflow-hidden" aria-label="Game modes">
-            <Link
-              to="/ai"
-              className="group manila !rounded-none !shadow-none flex items-center gap-4 p-4 sm:p-6 transition-transform duration-150 active:scale-[0.99]"
-              style={{ transitionTimingFunction: 'var(--ease-out)' }}
-            >
+          {/* Mode select */}
+          <nav className="flex flex-col gap-4" aria-label="Game modes">
+            <Link to="/ai" className="group panel-hi flex items-center gap-4 p-4 sm:p-5 transition-transform duration-100 active:translate-y-[2px]" style={{ transitionTimingFunction: 'var(--ease-out)' }}>
               <span className="min-w-0 flex-1">
-                <span className="block t-stencil text-[2rem] sm:text-[2.6rem]">Versus Computer</span>
-                <span className="block t-typed text-[0.9rem] leading-snug mt-1 max-w-[40ch]">Play solo. The computer drafts its own squad and takes its turns at a readable pace.</span>
+                <span className="block t-arcade text-[1rem] sm:text-[1.375rem] leading-[1.4]">1 Player <span className="text-gold">vs CPU</span></span>
+                <span className="block t-crt text-fg-2 text-[1.25rem] mt-2">The computer picks its own team and plays at a pace you can follow.</span>
               </span>
-              <span className="w-12 h-12 shrink-0 rounded-full flex items-center justify-center bg-ink text-paper transition-transform duration-200 group-hover:translate-x-1" style={{ transitionTimingFunction: 'var(--ease-out)' }}>
+              <span className="w-12 h-12 shrink-0 flex items-center justify-center bg-gold text-screen border-2 border-black transition-transform duration-150 group-hover:translate-x-1" style={{ boxShadow: '0 3px 0 #000' }}>
                 <ArrowRightIcon size={20} />
               </span>
             </Link>
-            <Link to="/local" className="block p-4 sm:px-6 sm:py-5 transition-colors duration-150 hover:bg-paper-2">
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="t-stencil text-[1.7rem] sm:text-[2rem]">Hotseat</span>
-                <span className="t-label text-ink-3">Two players</span>
-              </span>
-              <span className="block t-typed text-[0.9rem] leading-snug mt-1 text-ink-2 max-w-[44ch]">One device. The screen hides between turns so you can pass it over.</span>
+
+            <Link to="/local" className="panel block p-4 sm:p-5 transition-transform duration-100 active:translate-y-[2px]">
+              <span className="block t-arcade text-[0.875rem] sm:text-[1.125rem] leading-[1.4]">2 Players <span className="text-friend">Hotseat</span></span>
+              <span className="block t-crt text-fg-2 text-[1.25rem] mt-2">One device. The screen hides between turns so you can pass it over.</span>
             </Link>
 
-            <section className="rule p-4 sm:px-6 sm:py-5">
+            <section className="panel p-4 sm:p-5">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="t-stencil text-[1.7rem] sm:text-[2rem]">Online</h2>
-                <span className="t-label" style={{ color: online ? 'var(--heal)' : server === 'connecting' ? 'var(--ink-3)' : 'var(--foe)' }}>
-                  {online ? 'Server up' : server === 'connecting' ? 'Checking server' : 'Unavailable'}
+                <h2 className="t-arcade text-[0.875rem] sm:text-[1.125rem] leading-[1.4]">Online <span className="text-foe">Versus</span></h2>
+                <span className="t-tag" style={{ color: online ? 'var(--heal)' : server === 'connecting' ? 'var(--fg-3)' : 'var(--foe)' }}>
+                  {online ? 'Server up' : server === 'connecting' ? 'Connecting' : 'Out of order'}
                 </span>
               </div>
               {server === 'offline' ? (
-                <div className="mt-2"><OfflineNotice compact /></div>
+                <div className="mt-3"><OfflineNotice compact /></div>
               ) : (
                 <>
-                  <p className="t-typed text-[0.9rem] leading-snug text-ink-2 mt-1">Create a room and share its code, or join a friend&apos;s.</p>
+                  <label className="block mt-3">
+                    <span className="t-tag text-fg-3">Enter name</span>
+                    <input
+                      className="field mt-1.5"
+                      value={username}
+                      onChange={e => { setName(e.target.value); }}
+                      onBlur={() => { if (username.trim()) setUsername(username); }}
+                      maxLength={24}
+                      placeholder="GUEST"
+                      autoComplete="nickname"
+                      enterKeyHint="done"
+                    />
+                  </label>
                   <div className="mt-3 flex flex-col sm:flex-row gap-2">
-                    <button className="btn btn-ink sm:flex-1" onClick={onCreate} disabled={busy || !online}>
-                      Create room
-                    </button>
+                    <button className="btn btn-primary sm:flex-1" onClick={onCreate} disabled={busy || !online}>Create room</button>
                     <form className="flex gap-2 sm:flex-1" onSubmit={(e) => { e.preventDefault(); onJoin(); }}>
                       <input
-                        className="field !text-ink !border-ink uppercase tracking-[0.2em] min-w-0 flex-1"
+                        className="field uppercase tracking-[0.2em] min-w-0 flex-1"
                         value={joinCode}
                         onChange={e => { setJoinCode(e.target.value); }}
                         maxLength={6}
@@ -151,17 +142,17 @@ export function Menu() {
                         spellCheck={false}
                         enterKeyHint="go"
                       />
-                      <button className="btn btn-paper shrink-0" disabled={busy || !online || !joinCode.trim()}>Join</button>
+                      <button className="btn shrink-0" disabled={busy || !online || !joinCode.trim()}>Join</button>
                     </form>
                   </div>
-                  {error && <p className="t-typed text-[0.85rem] text-foe mt-2 font-bold" role="alert">{error}</p>}
+                  {error && <p className="t-crt text-[1.2rem] text-foe mt-2" role="alert">{error}</p>}
                 </>
               )}
             </section>
           </nav>
         </div>
 
-        <footer className="t-typed text-[0.78rem] text-chalk-3 text-center pb-2">
+        <footer className="t-crt text-[1.05rem] text-fg-3 text-center pb-1">
           Based on Marvel Ultimate War by 0J33. Characters and likenesses belong to their respective owners.
         </footer>
       </div>

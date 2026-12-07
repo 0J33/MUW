@@ -29,7 +29,7 @@ export function Lobby() {
 
   if (!state || state.code !== code) {
     return (
-      <div className="h-dvh flex items-center justify-center t-typed text-chalk-2" role="status">
+      <div className="h-dvh flex items-center justify-center t-crt text-fg-2" role="status">
         Joining room {code}…
       </div>
     );

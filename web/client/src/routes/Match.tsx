@@ -15,7 +15,7 @@ export function Match() {
 
   if (!state || !me || state.code !== code || state.phase === 'lobby') {
     return (
-      <div className="h-dvh flex items-center justify-center t-typed text-chalk-2" role="status">
+      <div className="h-dvh flex items-center justify-center t-crt text-fg-2" role="status">
         Loading match {code}…
       </div>
     );

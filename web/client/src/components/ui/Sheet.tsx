@@ -45,8 +45,8 @@ export function Sheet({ open, onClose, title, children }: {
             aria-modal="true"
             aria-label={title}
             tabIndex={-1}
-            className="relative w-full max-w-lg max-h-[88dvh] flex flex-col rounded-t-[10px] outline-none"
-            style={{ background: 'var(--desk-2)', boxShadow: '0 -12px 40px -10px rgba(0,0,0,0.7)', borderTop: '1px solid var(--desk-line)' }}
+            className="relative w-full max-w-lg max-h-[88dvh] flex flex-col outline-none"
+            style={{ background: 'var(--screen)', boxShadow: '0 -12px 40px -10px rgba(0,0,0,0.8)', border: '2px solid #000', outline: '2px solid var(--panel-line)', outlineOffset: '-4px' }}
             // y (not a transform string) because drag drives the same value.
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
@@ -64,7 +64,7 @@ export function Sheet({ open, onClose, title, children }: {
               style={{ touchAction: 'none' }}
               onPointerDown={(e) => { controls.start(e); }}
             >
-              <div className="mx-auto w-10 h-1 rounded-full bg-desk-line" aria-hidden />
+              <div className="mx-auto w-10 h-1.5 bg-panel-hi" aria-hidden />
               <div className="flex items-center justify-between mt-1">
                 <h2 className="sr-only">{title}</h2>
                 <span aria-hidden />

@@ -1,300 +1,290 @@
 ---
-name: Marvel Ultimate War (muw client)
-description: Turn-based tactics on a 5x5 map, run as an operation from a field dossier on a dark desk.
+name: muw · marvel ultimate war
+description: A turn-based 5x5 tactics port played on an arcade cabinet's CRT, from attract mode to K.O.
 colors:
-  desk: "#0e1113"
-  desk-2: "#171b1e"
-  desk-3: "#20262a"
-  desk-line: "#2b3236"
-  manila: "#d4a955"
-  manila-deep: "#b48a3c"
-  manila-ink: "#3a2a10"
-  paper: "#e9e4d6"
-  paper-2: "#ddd6c4"
-  paper-line: "#c4bba5"
-  ink: "#1c1d20"
-  ink-2: "#4a4840"
-  ink-3: "#625e53"
-  chalk: "#e8e4d8"
-  chalk-2: "#a39f92"
-  chalk-3: "#7d796e"
-  map: "#d7dbc9"
-  map-line: "#a9b19c"
-  map-strong: "#7e8a73"
-  friend: "#2b59c3"
-  friend-soft: "#c9d5f0"
-  foe: "#c0342b"
-  foe-soft: "#f1cfc9"
-  heal: "#2c7a4b"
-  cc: "#6a44ae"
-  gold: "#e0ac2e"
-  kind-hero: "#1f6f78"
-  kind-villain: "#6b2a5c"
-  kind-antihero: "#8a5a12"
+  screen: "#07080d"
+  panel: "#111522"
+  panel-2: "#1a2033"
+  panel-line: "#2c3550"
+  panel-hi: "#3a4566"
+  tile: "#0d1120"
+  fg: "#f2efe6"
+  fg-2: "#aab1c4"
+  fg-3: "#7a8399"
+  gold: "#f2c14e"
+  gold-deep: "#9a6d10"
+  red: "#b3001b"
+  friend: "#3d8bff"
+  foe: "#ff4057"
+  heal: "#3ddc84"
+  cc: "#b07cff"
+  amber: "#ffa62b"
+  damage: "#ff5a5a"
+  kind-hero: "#38d6e8"
+  kind-villain: "#e85ac8"
+  kind-antihero: "#a6e04a"
 typography:
   display:
-    fontFamily: "'Big Shoulders Stencil Display', Impact, sans-serif"
-    fontSize: "clamp(3.2rem, min(9.5vw, 11vh), 6.5rem)"
-    fontWeight: 800
-    lineHeight: 0.86
-    letterSpacing: "0.01em"
-  headline:
-    fontFamily: "'Big Shoulders Stencil Display', Impact, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 800
-    lineHeight: 0.92
-    letterSpacing: "0.01em"
-  title:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "0.9375rem"
-    fontWeight: 700
+    fontFamily: "'Press Start 2P', monospace"
+    fontSize: "clamp(1.5rem, 7cqw, 3.5rem)"
+    fontWeight: 400
     lineHeight: 1.3
-  body:
-    fontFamily: "'Courier Prime', 'Courier New', monospace"
-    fontSize: "0.9rem"
+    letterSpacing: "0"
+  headline:
+    fontFamily: "'Press Start 2P', monospace"
+    fontSize: "1.125rem"
     fontWeight: 400
-    lineHeight: 1.375
-  ui:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "0.9375rem"
+    lineHeight: 1.4
+    letterSpacing: "0"
+  title:
+    fontFamily: "'Press Start 2P', monospace"
+    fontSize: "0.75rem"
     fontWeight: 400
-    lineHeight: 1.45
+    lineHeight: 1.4
+    letterSpacing: "0"
   label:
-    fontFamily: "Archivo, system-ui, sans-serif"
-    fontSize: "0.6875rem"
-    fontWeight: 650
-    letterSpacing: "0.08em"
-    fontVariation: "'wdth' 75"
-  numeral:
-    fontFamily: "'Big Shoulders Stencil Display', Impact, sans-serif"
-    fontWeight: 800
-    lineHeight: 1
-    fontFeature: "'tnum'"
-rounded:
-  map: "2px"
-  paper: "3px"
-  control: "4px"
-  plate: "6px"
-  sheet: "10px"
-spacing:
-  tap: "44px"
-  tap-sm: "36px"
-  gap: "12px"
-  pad: "16px"
-components:
-  button-primary:
-    backgroundColor: "{colors.manila}"
-    textColor: "{colors.manila-ink}"
-    rounded: "{rounded.control}"
-    height: "44px"
-    padding: "0 16px"
-    typography: "{typography.label}"
-  button-ink:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.control}"
-    height: "44px"
-    padding: "0 16px"
-  button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.chalk}"
-    rounded: "{rounded.control}"
-    height: "44px"
-    padding: "0 16px"
-  button-paper:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    height: "44px"
-    padding: "0 16px"
-  button-danger:
-    backgroundColor: "{colors.foe}"
-    textColor: "#ffffff"
-    rounded: "{rounded.control}"
-    height: "44px"
-    padding: "0 16px"
-  button-armed:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
+    fontFamily: "'Press Start 2P', monospace"
+    fontSize: "0.5rem"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "0.02em"
+  body:
+    fontFamily: "VT323, monospace"
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "0.02em"
+    fontFeature: "tnum"
   field:
-    backgroundColor: "transparent"
-    textColor: "{colors.manila-ink}"
-    typography: "{typography.body}"
+    fontFamily: "VT323, monospace"
+    fontSize: "1.5rem"
+    fontWeight: 400
+    lineHeight: 1.1
+rounded:
+  none: "0px"
+spacing:
+  edge: "2px"
+  lip: "4px"
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  target: "44px"
+components:
+  button:
+    backgroundColor: "{colors.panel-2}"
+    textColor: "{colors.fg}"
+    typography: "{typography.title}"
+    rounded: "{rounded.none}"
+    padding: "0 16px"
     height: "44px"
-    padding: "8px 4px"
-  surface-manila:
-    backgroundColor: "{colors.manila}"
-    textColor: "{colors.manila-ink}"
-    rounded: "{rounded.control}"
-  surface-paper:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.paper}"
-  surface-plate:
-    backgroundColor: "{colors.desk-2}"
-    textColor: "{colors.chalk}"
-    rounded: "{rounded.plate}"
-  kind-tab:
-    textColor: "#ffffff"
+  button-primary:
+    backgroundColor: "{colors.gold}"
+    textColor: "{colors.screen}"
+    typography: "{typography.title}"
+    rounded: "{rounded.none}"
+    padding: "0 16px"
+    height: "44px"
+  button-danger:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.fg}"
+    rounded: "{rounded.none}"
+    height: "44px"
+  button-ghost:
+    textColor: "{colors.fg}"
+    rounded: "{rounded.none}"
+    height: "44px"
+  button-sm:
     typography: "{typography.label}"
-    rounded: "{rounded.map}"
-    padding: "3px 6px"
-  sheet:
-    backgroundColor: "{colors.desk-2}"
-    rounded: "{rounded.sheet}"
+    padding: "0 12px"
+    height: "36px"
+  field:
+    backgroundColor: "{colors.screen}"
+    textColor: "{colors.fg}"
+    typography: "{typography.field}"
+    rounded: "{rounded.none}"
+    height: "44px"
+  panel:
+    backgroundColor: "{colors.panel}"
+    textColor: "{colors.fg}"
+    rounded: "{rounded.none}"
+  chit-friend:
+    backgroundColor: "{colors.friend}"
+    textColor: "{colors.fg}"
+  chit-foe:
+    backgroundColor: "{colors.foe}"
+    textColor: "{colors.fg}"
+  kind-tag:
+    textColor: "{colors.screen}"
+    typography: "{typography.label}"
+    padding: "4px 6px"
 ---
 
-# Design System: Marvel Ultimate War (muw client)
+# Design System: muw · marvel ultimate war
 
 ## Overview
 
-**Creative North Star: "The Field Dossier"**
+**Creative North Star: "The Cabinet"**
 
-Every match is an operation run from a file on a dark desk. The desk is the ground (charcoal blotter with one pool of lamp light); documents sit on it: manila folder stock for the things you act on, typed paper for the things you read, a gridded map sheet for the board, and rubber-stamp ink for state. Chrome that is not a document (top bar, action tray, sheets) is a plain raised plate on the desk.
+Every screen is the arcade cabinet's CRT: the menu is attract mode, the draft is character select, the match is the fight. A black tube with a faint blue phosphor bloom, chunky 2px black-edged bevelled panels, a gold marquee voice with a hard red drop, and pixel-crisp chibi sprites as the content. Density is high and game-like; nothing floats, everything sits in a framed panel, well, or tile.
 
-Density is operational: the match screen shows board, both squads, turn order, log and the active file at once on desktop, and folds the side columns into a bottom sheet on narrow screens. Sprites are the only raster content and stay pixel-crisp. The thesis rejects the dark-neon esports panel: no glow, no gradients on controls, no neon accents.
+The world refuses both the flat web-app dashboard and a lazy pixel-font reskin. Pixel type is rationed to short labels; anything read runs in a CRT terminal face. Side identity (blue for the viewer, red for the opponent) is the strongest colour signal and nothing else may borrow it.
+
+Motion is cabinet motion: stepped blinks, hard pops, push-button presses, units that slide and retarget, and one READY? / FIGHT! per match. All of it uses three Emil Kowalski curves and collapses to fades under reduced motion.
 
 **Key Characteristics:**
-- Three materials over one ground: manila, paper, map sheet on the desk; plates for non-document chrome.
-- Stencil for names and verdicts, typewriter for data and prose, condensed Archivo for UI labels and buttons.
-- Sides own blue and red; red is also the stamp ink and always means harm or a hostile.
-- Paper is lifted by soft contact shadows; nothing glows.
-- Motion is short, interruptible, and tied to game events.
+- CRT screen: scanline + vignette overlay above everything, input-transparent.
+- Two faces with strict jobs: Press Start 2P labels, VT323 reading.
+- Gold-with-red-drop marquee voice for titles, K.O. and FIGHT!.
+- Viewer is always blue, opponent always red.
+- Square corners, 2px black edges, bevels and a 4px black lip.
+- Pixelated sprites at every size.
 
 ## Colors
 
-A warm document palette on a cold dark desk, with map-convention force colours as the only saturated hues.
+A black-tube palette: dark navy panels, warm off-white text, one gold voice, and a fixed set of semantic neons that each own exactly one meaning.
 
 ### Primary
-- **Folder Manila** (manila): primary action fill, the menu cover, the leader-power file, the "Your turn" tag, the active-chit ring and every focus outline. Manila Ink (manila-ink) is the text that sits on it; Manila Deep is its pressed/shaded edge.
+- **Marquee Gold** (gold): the voice. Titles, primary push buttons, the lit panel frame, focus rings, selection, the active unit's ring, target cells, the queued-intent glow, the caret.
+- **Marquee Red Drop** (red): the hard drop under gold text and the outer ring of the lit panel; also the danger button. Never body text.
+- **Gold Deep** (gold-deep): darker gold for pressed/secondary gold surfaces.
 
 ### Secondary
-- **Blue Force** (friend): your side. Chit border and band, "You" labels, blue stamps. Friend Soft is its tint.
-- **Red Force / Stamp Ink** (foe): the other side, and the stamp colour. Also the target dashes on the map, armed attack buttons, low-health bars, damage ink, the focused field underline, offline status. Foe Soft is its tint.
+- **P1 Blue** (friend): the viewer's side. Chit bands and rings, HP fill, "1P" labels, turn badge.
+- **P2 Red** (foe): the opponent's side. Chit bands and rings, HP fill, "CPU"/"2P" labels, OFFLINE / TAKEN stamps.
 
 ### Tertiary
-- **Field Green** (heal): healing ink and "server up".
-- **Control Violet** (cc): crowd-control ability ink.
-- **Leader Gold** (gold): leader star.
-- **Kind tabs**: Hero teal (kind-hero), Villain plum (kind-villain), Anti-Hero ochre (kind-antihero). Small white-text file tabs on chits, cards and draft files. Defined in `KIND_TAB` (src/components/dossier/copy.ts).
+- **Heal Green** (heal), **Control Violet** (cc), **Damage Red** (damage): ability kind ink in lists, deck buttons and the battle log.
+- **Low-HP Amber** (amber): replaces the side colour in any HP bar at low health.
+- **Type Cyan / Magenta / Lime** (kind-hero, kind-villain, kind-antihero): champion type tags only, black text on the colour, 2px black ring.
 
 ### Neutral
-- **Desk** (desk, desk-2, desk-3, desk-line): app ground, plates and sheets, resting button fill, hairlines on the desk.
-- **Typed Paper** (paper, paper-2, paper-line): document surfaces, hover tint on paper rows, dashed form rules.
-- **Ink** (ink, ink-2, ink-3): text on paper and map; ink-3 is the quietest legible label on paper.
-- **Chalk** (chalk, chalk-2, chalk-3): text on the desk; chalk-3 for labels and footers.
-- **Map Sheet** (map, map-line, map-strong): board ground, cell lines, quarter-grid ticks.
+- **Tube Black** (screen): page background and field wells.
+- **Panel Navy** (panel), **Panel Raised** (panel-2), **Tile** (tile): panel faces, button faces, arena cells.
+- **Panel Line** (panel-line), **Panel Bevel** (panel-hi): dotted rules, well rings, bevel highlights, scrollbar thumb.
+- **Phosphor White / Dim / Faint** (fg, fg-2, fg-3): primary text, secondary text, captions and placeholders.
 
 ### Named Rules
-**The Map Convention Rule.** Blue is friendly, red is hostile, always relative to the viewer. No other element may use blue or red as a decorative or categorical colour.
+**The Viewer Is Blue Rule.** In online and AI matches the viewer's team is blue and the opponent red. Hotseat is the exception: both players share one screen, so colour follows the seat (P1 always blue, P2 always red, via `fixedSides`) on the board, strips, turn pill, handoff banner, files and the pass screen, while the board still flips so the player in control sits at the bottom.
 
-**The Red Means Harm Rule.** Red ink appears only for hostiles, damage, targeting, danger actions, failure stamps and errors. If it is red, it hurts or it is the enemy.
+**The Sides Own Blue And Red Rule.** Blue and red mean side and nothing else. That is why type tags are cyan, magenta and lime; any new category colour must avoid both hues.
 
-**The Kind Tab Deviation Rule.** Champion type uses teal / plum / ochre, not the contract's cobalt / red / violet, because blue and red were already owned by sides. Keep type colours out of the blue and red families.
+**The One Meaning Per Neon Rule.** Green heals, violet controls, damage red harms, amber warns low HP. Do not reuse a neon decoratively.
 
 ## Typography
 
-**Display Font:** Big Shoulders Stencil Display (Impact fallback), weights 600/800/900
-**Body Font:** Courier Prime (Courier New fallback), 400/700
-**Label/UI Font:** Archivo variable (width 62–125, weight 400–800), system-ui fallback
+**Display / Label Font:** Press Start 2P (with monospace)
+**Body Font:** VT323 (with monospace)
 
-**Character:** Stencilled crate lettering for names, a typewriter for anything read as data, and a narrow grotesque for controls. All numbers are tabular.
+**Character:** A blocky arcade label face over a tall, narrow CRT terminal face. Body text is tabular throughout so HP, AP and mana columns hold still.
 
 ### Hierarchy
-- **Display** (800, clamp(3.2rem, min(9.5vw, 11vh), 6.5rem), 0.86): menu cover title only.
-- **Headline** (800, 1.7–2.6rem, 0.92, uppercase stencil): mode names, champion names on files, leader power names, verdict stamps.
-- **Numeral** (stencil 800, tabular, 1): stat values (health, mana, AP), floating hit numbers.
-- **Title** (Archivo 700, ~0.9375rem): champion names in the top bar and file rows, ability names.
-- **Body** (Courier Prime, 0.9–1.1rem, ~1.375): descriptions, hints, log lines, ability costs; max ~34–44ch in prose blocks.
-- **Label** (Archivo 650, 0.6875rem, width 75%, 0.08em, uppercase): section headings (Turn order, Operations log, Abilities), stat captions, status tags. Buttons use the same voice at 0.8125rem, width 80%, 700, 0.06em.
+- **Display** (400, clamp(1.5rem, 7cqw, 3.5rem), 1.3): READY? / FIGHT! and the verdict; the menu wordmark runs larger (clamp(2.5rem, 7.4vw, 5rem), 1.05). Usually marquee gold.
+- **Headline** (400, 14 to 24px, 1.4): route titles ("1P VS CPU"), menu mode names, champion names in the detail panel.
+- **Title** (400, 10 to 12px, 1.3): push-button labels, section titles in panels.
+- **Label** (400, 8px, 0.02em, uppercase): type tags, stat labels (HP, AP, MANA), status chips. kbd hints are 7px.
+- **Body** (400, 20px, 1.1, tnum): every sentence a player reads: descriptions, ability lines, log, prompts, names on chits and cards. Reading sizes run 16 to 24px.
 
 ### Named Rules
-**The Three Voices Rule.** Stencil names things, typewriter reports things, Archivo operates things. Do not set prose in stencil or buttons in typewriter.
+**The Short Label Rule.** Press Start 2P is for short uppercase labels and numbers only, never a sentence. If it wraps past two lines, it belongs in VT323.
+
+**The Pixel Grid Rule.** Press Start 2P sizes stay small and stepped (7, 8, 10, 12, 14, 16, 18, 24px at fixed breakpoints; fluid clamps only for display words). The face is drawn on 8px: prefer 8 / 16 / 24px for new labels.
+
+**The Marquee Voice Rule.** Gold text with a hard red drop (0.12em large, 2px small, plus a soft gold glow on large) is reserved for titles, K.O., FIGHT! and the logo.
 
 ## Layout
 
-Full-viewport app shell: every route is `100dvh` with safe-area padding on all edges (`max(0.75rem, env(safe-area-inset-*))`), body never scrolls; inner regions scroll with `overscroll-behavior: contain`.
+Full-viewport app shell at 100dvh with safe-area padding on all sides; the page itself never scrolls during a match. Desktop match: turn order and battle log rail left, arena centre with the opponent's roster bar above and the viewer's below, champion detail and leader power panel right, a full-width button deck at the bottom. Draft: select grid of sprite cards with a sticky detail panel and a bottom squad tray. Menu: logo and roster sprite row left, stacked mode panels right (1 PLAYER VS CPU first, lit).
 
-- **Menu:** two columns at lg (1.25fr cover / 1fr mode index, max 1180px), stacked below.
-- **Match:** header bar (min 44px), then at lg a 208px left column (turn order, operations log), centre board flanked by opponent strip above and your strip below, and a 300px right column (active file, leader power). Below lg both side columns collapse into one bottom sheet opened from a header button. The action tray is a plate along the bottom: a single row at lg, a 3-up ability grid over a 4-up action row on narrow.
-- **Draft:** grid with a 320px (md) / 340px (lg) file column.
-- **Board:** square 5x5 map grid with A–E / 1–5 rulers; units are 20% squares placed by transform.
-- Gaps run 8px on narrow, 12px at lg. Breakpoints follow Tailwind defaults (sm 640, md 768, lg 1024).
+Mobile (390px): arena first with roster bars above and below, deck of ability and action buttons in a bezel tray at the bottom, secondary info in bottom sheets. Every tap target is at least 44px (small buttons 36px only in dense desktop chrome). Nothing is hover-only; keyboard hints hide on coarse pointers and under 1024px. Nothing truncates at 390px; names wrap.
 
-### Named Rules
-**The Touch Parity Rule.** Every target is at least 44px (36px for the small button variant), nothing is hover-only (tap opens a champion's file in a sheet), and keyboard hints (`kbd`) are hidden on coarse pointers or below 1024px.
+Spacing is chunky and even: 2px edges, 4px lips, 8 / 12 / 16px gaps and padding.
 
 ## Elevation & Depth
 
-Hybrid: the desk is flat and tonal (desk / desk-2 / desk-3), and paper is physically lifted off it with a contact shadow plus a soft ambient. No glows, no coloured shadows. Manila also carries a 1px white top highlight inset.
+Depth is physical, not ambient: bevels (light top-left inset, dark bottom-right inset), a 2px black outline, and a hard 4px black lip under raised objects. Wells invert it with an inset ring. Glows are reserved for gold state (active unit, queued intent, targets) and the arena's faint blue bloom.
 
 ### Shadow Vocabulary
-- **Lift 1** (`0 1px 2px rgba(0,0,0,.45), 0 6px 16px -8px rgba(0,0,0,.6)`): typed paper sheets.
-- **Lift 2** (`0 2px 4px rgba(0,0,0,.4), 0 18px 40px -14px rgba(0,0,0,.75)`): manila folders and the map sheet.
-- **Chit** (`0 1px 1px rgba(0,0,0,.35), 0 4px 10px -4px rgba(0,0,0,.5)`): unit chits on the map; the active chit adds a 3px manila ring and lifts 3%.
-- **Sheet** (`0 -12px 40px -10px rgba(0,0,0,.7)`): bottom sheets.
+- **Panel bevel** (`inset 2px 2px 0 #3a4566, inset -2px -2px 0 #05070d, 0 4px 0 #000`): standard cabinet panel.
+- **Lit panel ring** (`inset 0 0 0 2px #000, 0 0 0 2px #000, 0 0 0 4px #b3001b, 0 0 0 6px #000` with a 2px gold border): the one featured panel per view (primary mode, leader power).
+- **Bezel well** (`inset 0 0 0 2px #2c3550`): trays and rails that are chrome, not cards.
+- **Push-button lip** (`inset 2px 2px 0 rgba(255,255,255,.16), inset -2px -2px 0 rgba(0,0,0,.35), 0 4px 0 #000`): collapses to `0 1px 0 #000` on press.
+- **Gold state glow** (`0 0 14 to 16px rgba(242,193,78,.45 to .55)`): active, pressed, targeted.
 
 ### Named Rules
-**The Paper Lifts, Plates Sit Rule.** Documents get a lift shadow; plates (desk chrome) get only a 1px desk-line border.
+**The Lip Is Travel Rule.** The black bottom lip exists so the press can consume it: buttons translate down 3px (2px for direction buttons) as the lip shrinks. A lip on something that cannot be pressed or is not a raised panel is wrong.
+
+**The One Lit Panel Rule.** At most one gold-framed, red-ringed panel per view.
+
+**The CRT Overlay Rule.** Scanlines (1px dark every 3px) and vignette sit above all content with no pointer events, and are removed under prefers-reduced-transparency and prefers-contrast: more.
 
 ## Shapes
 
-Small, near-square corners that read as cut stock: map 2px, paper 3px, manila and controls 4px, plates 6px, sheets 10px on top corners only. Folder tabs are 4px top-rounded tabs on a surface's top edge. Circles are reserved for the direction picker, turn-order station dots and the menu's arrow disc. Stamps are 2.5px-bordered, rotated (default -6deg). Paper, manila and map surfaces carry a faint multiplied fractal-noise fibre texture. Rules on paper are 1px dashed paper-line, like a typed form.
+Square everything: zero radius on panels, buttons, fields, chits, tags and wells. Borders are 2px (1px only inside tiny HP bars and grid cells). Rules are 2px dotted. Icons are drawn SVG on a 24-unit grid, 2.5px square-capped stroke, currentColor. Sprites render with image-rendering: pixelated and are never dragged or selected.
 
 ## Components
 
 ### Buttons
-Condensed, uppercase, tactile.
-- **Shape:** 4px corners, min height 44px, 1px edge.
-- **Primary (manila):** the one forward action per view (End turn, Ready).
-- **Ink:** primary action on paper or manila (New match, Create room).
-- **Ghost / Paper:** secondary actions on desk / on paper.
-- **Danger (foe):** destructive or armed hostile actions.
-- **Armed:** a queued intent (Move, Attack, aimed ability) shows paper fill, ink text and a 2px manila ring until resolved or cancelled.
-- **States:** press scales to 0.97 (120ms ease-out); hover only on fine pointers (edge to chalk-3, primary lightens); disabled 38% opacity; focus is the global 2px manila outline, 2px offset.
+Arcade push buttons: chunky, square, pressed rather than hovered.
+- **Shape:** square, 2px black edge, 44px min height, bevel plus 4px lip.
+- **Primary:** gold face, near-black label (END TURN, START MATCH, the menu arrow).
+- **Default / Danger / Ghost:** raised navy face; red face for destructive; ghost is a transparent face with a panel-line inset ring and no lip.
+- **States:** press translates 3px down (100ms, ease-out) and shrinks the lip; hover is a brightness lift on fine pointers only; disabled is 35% opacity; a queued intent (Move, Attack, aimed ability) stays lit: gold edge and text, dark gold face, gold glow, sunk 2px.
+- **Focus:** 2px gold outline, 2px offset.
+
+### Chips
+- **Type tag:** 8px pixel label, black text on cyan / magenta / lime, 2px black ring; short form shows H / V / A.
+- **Pixel stamp:** 2px currentColor border, pixel face, black-glass fill, hard 2px shadow (OFFLINE, TAKEN, K.O.); default colour is foe red.
+
+### Cards / Containers
+- **Corner Style:** square.
+- **Background:** panel navy; the lit variant uses a dark warm face with gold border and red ring.
+- **Border:** 2px black, bevel insets; bezel wells for trays.
+- **Internal Padding:** 12 to 16px.
 
 ### Inputs / Fields
-- **Style:** typed onto a form line: no box, 1.5px manila-ink underline, Courier Prime 700 at 1.125rem (16px minimum on all inputs to prevent iOS zoom).
-- **Focus:** underline turns foe red.
+- **Style:** 44px, tube-black well, 2px panel-line border, VT323 at 24px, gold caret.
+- **Focus:** border turns gold, no outline.
 
-### Chit (signature)
-A paper unit token on the map: 2px border and top band in the side colour, kind tab and AP in the band, sprite centred, a thin ink health bar at the base (turns red when low). Units travel by CSS transform (240ms ease-in-out), so a second move mid-slide retargets.
+### Arena and Unit Chits (signature)
+5x5 grid of tile cells (alternating tile shades, 1px inner line). A unit is a square chit: side-coloured top band (type tag, AP), sprite centre, segmented 10-step HP bar in the side colour (amber when low). The active unit gets a gold ring and glow and lifts 4%. Target cells show a gold inset square that fades in over 140ms. Units travel by an interruptible CSS transform transition (220ms, ease-in-out), so a second move mid-slide retargets.
 
-### Stamp (signature)
-Rotated stencil text inside a bordered box, red by default (blue and ink variants). Slams in once (260ms, scale 1.35 to 1) for K.O., the hotseat handoff and the verdict. Rare by design.
+### Match Feedback (signature)
+- **Hit:** chit shake (240ms), colour wash fading over 380ms, and a score-style floating number (pixel face, 4-way black outline, rises and fades over 820ms).
+- **K.O.:** a gold marquee "K.O." pops in (260ms scale overshoot) over a ghost chit drawn one last time.
+- **READY? / FIGHT!:** once at match start, 700ms each; READY? in white with black drop, FIGHT! in marquee gold.
+- **Side handoff:** a banner strip in the incoming side's colour (blue when control comes to you, red when it leaves), black edge and lip, slides through in 900ms whenever control changes sides. Banners never block input.
+- **Attract blink:** PRESS START and CONTINUE? blink in hard steps (1.1s, steps(1)).
+- **Direction picker:** square gold push buttons around the active unit, black cancel button.
 
-### Kind Tab
-Tiny white label on a teal, plum or ochre fill (2px corners) naming Hero, Villain or Anti-Hero, or its initial on chits.
+### Turn Order
+A ruled vertical line of 32px square stops in side colour; the current stop scales 1.12 with a gold ring.
 
-### Bottom Sheet
-Desk-2 panel, 10px top corners, max 88dvh, slides up from the bottom (320ms, drawer curve) over a 60% black scrim; drag the handle down to dismiss (flick > 500px/s or > 120px); Escape closes; focus returns to the opener.
+### Sheets
+Bottom sheets (max 88dvh) slide up on the drawer curve and dismiss by dragging the handle (a flick is enough); 60% black scrim; content scrolls with contained overscroll.
 
-### Navigation
-The menu's mode index is one paper sheet with a ruled row per mode; the primary mode row is manila with an ink arrow disc. In a match, the stencil "MUW" mark returns to the menu.
-
-### Motion grammar
-Curves: `--ease-out` (0.23, 1, 0.32, 1) for entrances and feedback, `--ease-in-out` (0.77, 0, 0.175, 1) for travel, `--ease-drawer` (0.32, 0.72, 0, 1) for sheets.
-- Hit: one-shot chit shake (260ms) + colour wash fade (420ms) + floating number rising (820ms, never blocks input).
-- K.O.: a ghost chit with a K.O. stamp holds, then fades (500ms after 700ms).
-- Turn handoff: the top-bar turn banner crossfades with a 4px blur (200ms).
-- Targets: dashed red squares and direction buttons scale in (160ms).
-- Reduced motion: travel, shake, lifts and scale-ins are dropped; fades are kept.
+### Motion Tokens
+--ease-out cubic-bezier(0.23, 1, 0.32, 1) for presses, pops, floaters; --ease-in-out cubic-bezier(0.77, 0, 0.175, 1) for unit travel; --ease-drawer cubic-bezier(0.32, 0.72, 0, 1) for sheets. Under prefers-reduced-motion: no travel, shake, blink, lift or pops; floaters, banners, READY?/FIGHT!, targets and the direction picker keep fades only.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** put actionable things on manila, readable things on paper, the board on the map sheet, and chrome on desk plates.
-- **Do** colour by side with friend blue and foe red, relative to the viewer.
-- **Do** set data, costs and log lines in Courier Prime, and all numbers tabular.
-- **Do** keep every target at 44px or more and give every hover reveal a tap equivalent.
-- **Do** use the three ease tokens and keep event animations one-shot and under ~850ms.
-- **Do** keep sprites `image-rendering: pixelated`.
+- **Do** set every sentence in VT323 and keep Press Start 2P to short uppercase labels and numbers.
+- **Do** colour the viewer's side blue and the opponent red online and vs CPU; in hotseat colour by seat (P1 blue, P2 red).
+- **Do** give every raised object a 2px black edge, square corners and a bevel; give pressable ones the 4px lip and a translateY press.
+- **Do** keep sprites pixelated at every size.
+- **Do** keep all targets at 44px or more on touch, all state reachable without hover, and names wrapping rather than truncating at 390px.
+- **Do** use only the three motion curves, and make every animation degrade to a fade under reduced motion.
+- **Do** remove the CRT overlay under reduced transparency and increased contrast.
 
 ### Don't:
-- **Don't** use blue or red for champion type, categories or decoration; type uses teal, plum and ochre.
-- **Don't** use red for anything that is not harm, a hostile, danger or failure.
-- **Don't** add glows, neon accents, or gradient-filled controls (the esports panel the world rejects).
-- **Don't** stamp routine states; stamps are for K.O., handoff and the verdict.
-- **Don't** show keyboard hints on touch or narrow screens.
-- **Don't** animate unit travel with keyframes or JS tweens that cannot be interrupted.
+- **Don't** use blue or red for anything but sides (type tags, categories, decoration).
+- **Don't** set paragraphs, descriptions or log lines in Press Start 2P.
+- **Don't** round corners or use soft ambient drop shadows; depth is bevel, edge and lip.
+- **Don't** light more than one gold-and-red panel per view or use the marquee voice for body text.
+- **Don't** smooth or scale sprites with interpolation.
+- **Don't** block input with banners, pops or READY? / FIGHT!, or replay the intro mid-match.
+- **Don't** use Marvel logos or official branding; the gold MARVEL wordmark is pixel type, not a logo asset.
+
+## Fonts
+
+Press Start 2P and VT323 are self-hosted through `@fontsource/press-start-2p` and `@fontsource/vt323` (latin subset, imported in `src/main.tsx`), so offline AI and hotseat play keep the pixel faces.

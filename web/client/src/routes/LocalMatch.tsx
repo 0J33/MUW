@@ -160,7 +160,9 @@ export function LocalMatch() {
           actions={actions}
           modeLabel="Hotseat"
           neutralVerdict
-          selfLabel={viewerUserId === 'local0' ? 'Player 1' : 'Player 2'}
+          fixedSides
+          selfLabel={viewerUserId === 'local0' ? 'P1' : 'P2'}
+          opponentLabel={viewerUserId === 'local0' ? 'P2' : 'P1'}
           onRematch={() => { setState(null); setPicks([[], []]); setLeaders([null, null]); setPhase('setup0'); }}
         />
       )}
@@ -169,7 +171,7 @@ export function LocalMatch() {
           <motion.div
             key="pass"
             className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            style={{ background: 'var(--desk)' }}
+            style={{ background: 'var(--screen)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -179,25 +181,16 @@ export function LocalMatch() {
             aria-label={`Pass the device to ${nextName}`}
           >
             <motion.div
-              className="manila w-full max-w-sm p-6 sm:p-8 text-center"
+              className="panel-hi w-full max-w-sm p-6 sm:p-8 text-center"
               initial={{ transform: 'translateY(12px)' }}
               animate={{ transform: 'translateY(0px)' }}
               exit={{ transform: 'translateY(-8px)' }}
               transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
             >
-              <div className="mb-6 mt-2">
-                <span
-                  key={nextName}
-                  className={`stamp stamp-in text-[2.4rem] ${viewerUserId === 'local0' ? 'stamp-blue' : ''}`}
-                  style={{ ['--stamp-rot' as string]: '-5deg', animationDelay: '120ms' }}
-                >
-                  Eyes only
-                </span>
-              </div>
-              <h2 className="t-stencil text-[2.4rem]">Pass to {nextName}</h2>
-              <p className="t-typed text-[0.95rem] mt-2">It&apos;s your turn. Make sure the other player isn&apos;t looking.</p>
-              <button autoFocus className="btn btn-ink w-full mt-6" onClick={() => { setShowPass(false); }}>
-                I&apos;m {nextName}, continue
+              <h2 className="t-arcade text-[1rem] sm:text-[1.25rem] leading-[1.5] mt-2"><span style={{ color: viewerUserId === 'local0' ? 'var(--friend)' : 'var(--foe)', textShadow: '0 3px 0 #000' }}>{nextName}</span><br /><span className="marquee">Get ready</span></h2>
+              <p className="t-crt text-[1.35rem] text-fg-2 mt-4">Pass the device. Make sure the other player isn&apos;t looking.</p>
+              <button autoFocus className="btn btn-primary w-full mt-6" onClick={() => { setShowPass(false); }} aria-label={`I'm ${nextName}, start my turn`}>
+                Press start
               </button>
             </motion.div>
           </motion.div>
