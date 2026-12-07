@@ -390,24 +390,28 @@ kbd {
 }
 .chit-hp {
   position: absolute;
-  left: 5%;
-  right: 5%;
+  left: 6%;
+  right: 6%;
   bottom: 6%;
-  height: 9%;
+  height: 8%;
   min-height: 5px;
-  border-radius: 1px;
-  background: rgba(28, 29, 32, 0.18);
+  border-radius: 2px;
+  /* A visible empty track, so lost health reads as missing bar. */
+  background: var(--paper-2);
+  box-shadow: inset 0 0 0 1px rgba(28, 29, 32, 0.35);
   overflow: hidden;
 }
 .chit-hp > i {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 100%;
-  background: var(--ink);
+  inset: 1px auto 1px 1px;
+  width: calc(100% - 2px);
+  border-radius: 1px;
+  background: var(--side, var(--ink));
   transform-origin: left center;
-  transition: transform 320ms var(--ease-out);
+  transition: transform 320ms var(--ease-out), background-color 200ms ease;
 }
-.chit-hp[data-low="true"] > i { background: var(--foe); }
+/* Below 30%: warning amber, whichever side. */
+.chit-hp[data-low="true"] > i { background: #e0782e; }
 
 /* Hit: a short shake on the chit. One-shot, re-keyed per hit. */
 @keyframes hitShake {

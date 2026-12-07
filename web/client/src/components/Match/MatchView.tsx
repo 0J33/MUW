@@ -299,14 +299,19 @@ export function MatchView({
       >
         {currentChamp && (
           <>
+            {/* Narrow screens: the chip collapses to a dot (manila = yours). */}
             <span
-              className="t-label px-2 py-1 rounded-[3px] shrink-0"
+              className="sm:hidden w-2.5 h-2.5 rounded-full shrink-0"
+              style={{ background: isMyTurn ? 'var(--manila)' : 'var(--foe)' }}
+              aria-hidden
+            />
+            <span className="sr-only sm:not-sr-only t-label sm:px-2 sm:py-1 sm:rounded-[3px] shrink-0"
               style={isMyTurn ? { background: 'var(--manila)', color: 'var(--manila-ink)' } : { background: 'var(--desk-3)', color: 'var(--chalk-2)' }}
             >
               {isMyTurn ? 'Your turn' : `${opponentLabel ?? turnOwner?.username ?? 'Opponent'}`}
             </span>
-            <span className="font-ui font-bold truncate">{currentChamp.name}</span>
-            <span className="t-typed text-chalk-2 text-sm shrink-0">{currentChamp.currentActionPoints} AP</span>
+            <span className="font-ui font-bold text-[0.875rem] sm:text-[0.9375rem] leading-tight whitespace-nowrap" style={{ fontStretch: '75%' }}>{currentChamp.name}</span>
+            <span className="t-typed text-chalk-2 text-[0.8rem] sm:text-sm shrink-0">{currentChamp.currentActionPoints} AP</span>
           </>
         )}
       </motion.div>
@@ -338,9 +343,11 @@ export function MatchView({
           </section>
         </aside>
 
-        <main className="flex-1 min-w-0 flex flex-col gap-2 min-h-0">
+        <main className="flex-1 min-w-0 flex flex-col justify-center gap-2 min-h-0">
           <SideStrip seat={enemySeat} champions={state.champions} forIndex={enemyIndex} viewerIndex={myIndex} leaderIds={leaderIds} leaderUsed={enemyLeaderUsed} currentId={state.currentChampionId} onPick={inspect} label={opponentLabel ?? enemySeat?.username ?? 'Opponent'} />
-          <div className="flex-1 min-h-0 relative" style={{ containerType: 'size' }}>
+          {/* Portrait phones: the board is width-bound, so cap its area at
+              board + hint band and let the strips hug it. */}
+          <div className="flex-1 min-h-0 relative max-h-[calc(100vw-1.5rem+34px)] lg:max-h-none" style={{ containerType: 'size' }}>
             {/* The board leaves a 34px band above it for the intent hint, so
                 the hint never covers the map. */}
             <div className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2" style={{ top: 'calc(50% + 17px)', width: 'min(100cqw, calc(100cqh - 34px))', height: 'min(100cqw, calc(100cqh - 34px))' }}>
@@ -363,10 +370,10 @@ export function MatchView({
                     animate={{ opacity: 1, transform: 'translate(-50%, 0px)' }}
                     exit={{ opacity: 0, transform: 'translate(-50%, -6px)' }}
                     transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                    className="absolute left-1/2 bottom-full mb-1.5 z-40 paper px-3 py-1 t-typed text-[0.78rem] font-bold whitespace-nowrap max-w-[96%] truncate"
+                    className="absolute left-1/2 bottom-full mb-1.5 z-40 paper px-3 py-1 t-typed text-[0.75rem] sm:text-[0.78rem] leading-tight font-bold text-center w-max max-w-[96%]"
                     role="status"
                   >
-                    {hint} <span className="hidden sm:inline text-ink-3">Esc cancels.</span>
+                    {hint} <span className="hidden lg:inline text-ink-3">Esc cancels.</span>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -505,13 +512,13 @@ function SideStrip({ seat, champions, forIndex, viewerIndex, leaderIds, leaderUs
                 style={{ background: now ? 'var(--desk-3)' : 'var(--desk-2)', boxShadow: now ? `inset 0 0 0 1.5px var(--manila)` : 'inset 0 0 0 1px var(--desk-line)' }}
                 aria-label={`${c.name}, ${c.currentHP} of ${c.maxHP} health. Open file.`}
               >
-                <span className="w-7 h-7 shrink-0 rounded-[3px] flex items-center justify-center" style={{ background: 'var(--map)', boxShadow: `inset 0 0 0 1.5px ${side}` }}>
+                <span className="relative w-7 h-7 shrink-0 rounded-[3px] flex items-center justify-center" style={{ background: 'var(--map)', boxShadow: `inset 0 0 0 1.5px ${side}` }}>
                   <img src={portraitUrl(c.name)} alt="" className="sprite w-[80%] h-[80%] object-contain" />
+                  {leaderIds.has(c.id) && <span className="absolute -top-1.5 -left-1.5 text-gold drop-shadow-[0_1px_1px_rgba(0,0,0,0.7)]" aria-label="Leader"><StarIcon size={11} /></span>}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1 font-ui text-[0.72rem] font-semibold leading-tight truncate text-chalk" style={{ fontStretch: '70%' }}>
-                    {leaderIds.has(c.id) && <span className="text-gold shrink-0"><StarIcon size={9} /></span>}
-                    <span className="truncate">{c.name}</span>
+                  <span className="flex items-start gap-1 font-ui text-[0.7rem] sm:text-[0.72rem] font-semibold leading-[1.1] text-chalk" style={{ fontStretch: '70%' }}>
+                    <span className="min-w-0">{c.name}</span>
                   </span>
                   <span className="block mt-0.5 h-1 rounded-[1px] bg-desk overflow-hidden">
                     <span className="block h-full origin-left" style={{ transform: `scaleX(${pct})`, background: pct < 0.3 ? 'var(--foe)' : 'var(--chalk)', transition: 'transform 320ms var(--ease-out)' }} />

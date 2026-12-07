@@ -83,12 +83,12 @@ export function AbilityTray(props: AbilityTrayProps) {
         disabled={!yourTurn || !isLeaderTurn || leaderAbilityUsed || !leaderPower}
         title={leaderPower ? `${leaderPower.name}: ${leaderPower.description} (L)` : 'Your leader has fallen'}
       >
-        <span className="flex items-center gap-1.5 w-full min-w-0">
+        <span className="flex items-center gap-1 sm:gap-1.5 w-full min-w-0">
           <StarIcon size={12} className="shrink-0" />
-          <span className="truncate" style={{ fontStretch: '70%' }}>{leaderPower?.name ?? 'Leader'}</span>
+          <span className="text-[0.68rem] sm:text-[0.8125rem] leading-tight whitespace-nowrap" style={{ fontStretch: '62%' }}>{leaderPower?.name ?? 'Leader'}</span>
           <kbd>L</kbd>
         </span>
-        <span className="hidden sm:block t-typed normal-case tracking-normal font-normal text-[0.7rem] opacity-80 truncate w-full">{leaderStatus}</span>
+        <span className="hidden sm:block [@media(min-height:760px)]:block t-typed normal-case tracking-normal font-normal text-[0.65rem] sm:text-[0.7rem] leading-tight opacity-80 w-full">{leaderStatus}</span>
       </button>
 
       <button
@@ -124,12 +124,12 @@ function AbilityButton({ a, hotkey, yourTurn, mana, ap, pressed, onClick }: {
       data-pressed={pressed}
       title={`${a.name}: ${abilitySummary(a)} (${hotkey})`}
     >
-      <span className="flex items-center gap-1.5 w-full min-w-0">
-        <i className="block w-2 h-2 rounded-[1px] shrink-0" style={{ background: ABILITY_INK[a.kind] }} aria-hidden />
-        <span className="font-ui font-bold text-[0.78rem] sm:text-[0.8125rem] leading-tight truncate">{a.name}</span>
+      <span className="flex items-start gap-1.5 w-full min-w-0">
+        <i className="block mt-[3px] w-2 h-2 rounded-[1px] shrink-0" style={{ background: ABILITY_INK[a.kind] }} aria-hidden />
+        <span className="font-ui font-bold text-[0.75rem] sm:text-[0.8125rem] leading-[1.1] line-clamp-2 sm:line-clamp-1 break-words" style={{ fontStretch: '80%' }}>{a.name}</span>
         <kbd className="ml-auto shrink-0">{hotkey}</kbd>
       </span>
-      <span className="hidden sm:block t-typed text-[0.7rem] leading-tight opacity-85 truncate w-full">{abilitySummary(a)}</span>
+      <span className="hidden sm:block [@media(min-height:760px)]:block t-typed text-[0.7rem] leading-tight opacity-85 w-full sm:truncate">{abilitySummary(a)}</span>
       <span className="t-typed text-[0.7rem] leading-tight w-full flex gap-x-1.5 flex-wrap" style={{ color: reason && yourTurn ? '#e88a80' : 'var(--chalk-2)' }}>
         {reason && yourTurn ? reason : (<><span className="whitespace-nowrap">{a.requiredActionPoints} AP</span><span className="whitespace-nowrap">{a.manaCost} mana</span></>)}
       </span>
